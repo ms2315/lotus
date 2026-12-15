@@ -17,9 +17,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:#04131b;color:var(--in
 #stage{position:fixed;inset:0}
 canvas{display:block;width:100%;height:100%;cursor:grab;touch-action:none;outline-offset:-4px}
 canvas.hold{cursor:grabbing}
-h1,h2{font:400 clamp(34px,5vw,52px)/1.1 Marcellus,Georgia,serif;margin:0;text-wrap:balance}
-h1{position:absolute;inset:clamp(20px,4vh,44px) 16px auto;text-align:center;pointer-events:none;opacity:0;transition:opacity 1.6s;text-shadow:0 0 26px rgba(170,235,255,.65)}
-.open h1{opacity:1}.open.near h1{opacity:0;transition-duration:.4s}
+h2{font:400 clamp(34px,5vw,52px)/1.1 Marcellus,Georgia,serif;margin:0;text-wrap:balance}
 button,input{font:16px var(--f);min-height:48px;border-radius:24px;border:1px solid #7fb0b6;color:var(--ink);background:rgba(5,30,40,.78)}
 button{padding:0 26px;cursor:pointer}
 button:hover{border-color:var(--gold)}
@@ -41,9 +39,14 @@ button:hover{border-color:var(--gold)}
 .shake{animation:sh .4s}@keyframes sh{25%{transform:translateX(-9px)}50%{transform:translateX(8px)}75%{transform:translateX(-5px)}}
 #pop{position:fixed;inset:0;display:grid;place-items:center;padding:20px;opacity:0;visibility:hidden;transition:opacity .9s,visibility .9s}
 #pop.on{opacity:1;visibility:visible}
-#pop div{width:min(440px,100%);padding:38px 26px 30px;text-align:center;border-radius:28px;background:rgba(6,32,43,.88);border:1px solid rgba(190,235,245,.4);box-shadow:0 0 70px rgba(140,225,255,.3);transform:translateY(24px) scale(.96);transition:transform .9s cubic-bezier(.2,.8,.2,1)}
-#pop.on div{transform:none}
+#pop{overflow-y:auto}
+#card{width:min(480px,100%);margin:auto;padding:38px 26px 30px;text-align:center;border-radius:28px;background:rgba(6,32,43,.88);border:1px solid rgba(190,235,245,.4);box-shadow:0 0 70px rgba(140,225,255,.3);transform:translateY(24px) scale(.96);transition:transform .9s cubic-bezier(.2,.8,.2,1)}
+#pop.on #card{transform:none}
 #pop h2{font-size:clamp(28px,5vw,38px);margin-bottom:24px;overflow-wrap:anywhere}
+#card.swap>*{opacity:0}#card>*{transition:opacity .35s}
+#card p{margin:0;color:var(--soft)}#card ul{margin:10px 0 18px;padding-left:22px;text-align:left;display:grid;gap:8px}#card li::marker{color:var(--gold)}
+#card .try{font:400 26px/1.3 Marcellus,Georgia,serif;color:var(--ink);margin-bottom:16px}
+#card .row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}#card .row button{min-width:130px}
 #fonts{position:absolute;visibility:hidden;pointer-events:none;width:100vw;height:1px;overflow:hidden}
 @media(prefers-reduced-motion:reduce){*{transition-duration:.01s!important;animation:none!important}}
 </style>
@@ -51,11 +54,18 @@ button:hover{border-color:var(--gold)}
 <body>
 <div id="stage">
 <canvas id="c" tabindex="0" role="img" aria-label="A glowing 3D lotus on moonlit water, its petals made of the words I love you. Arrow keys turn it, plus and minus zoom."></canvas>
-<h1>I love you</h1>
 <div id="keys"><button id="out" type="button" aria-label="Zoom out">−</button><button id="in" type="button" aria-label="Zoom in">+</button><button id="reset" type="button">Reset view</button></div>
 </div>
 <div id="gate"><div id="ask" aria-live="polite"><h2 tabindex="-1">Greetings to dear Ankita ji</h2><div class="row"><button class="go" id="next" type="button">Next</button></div></div></div>
-<div id="pop" role="dialog" aria-modal="true" aria-labelledby="pt"><div><h2 id="pt">This is for you<br>Ji........... &lt;3</h2><button class="go" id="shut" type="button">See my lotus</button></div></div>
+<div id="pop" role="dialog" aria-modal="true" aria-labelledby="pt"><div id="card"><h2 id="pt">It is for you<br>Ankita ji .....&lt;3</h2><button class="go" id="more" type="button">Next</button></div></div>
+<template id="hi"><h2 id="pt">Hi, I am Ankita&nbsp;ji<br>ka white lotus</h2>
+<p>My few qualities are:</p>
+<ul><li>I am completely yours. You can move me, zoom in and out, and read anything you want.</li>
+<li>This pond is also yours, and it will glow when you click my petals.</li>
+<li>Do chapak in the water too. Just move your cursor or finger.</li>
+<li>These green lily pads are yours to move also.</li></ul>
+<p class="try" id="try" role="status">Wanna try??</p>
+<div class="row"><button class="go" id="yes" type="button">Yes</button><button id="no" type="button">No</button></div></template>
 <div id="fonts" aria-hidden="true"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -314,11 +324,14 @@ $('#next').onclick=()=>{if(ask.classList.contains('swap'))return;step++;show()};
 function reveal(){
   if(opened)return;opened=true;from=open;openAt=performance.now();document.activeElement.blur();$('#gate').classList.add('gone');stage.classList.add('open');
   setTimeout(()=>$('#gate').hidden=true,1900);
-  setTimeout(()=>{$('#pop').classList.add('on');$('#shut').focus()},still?400:5200);
+  setTimeout(()=>{stage.inert=true;$('#pop').classList.add('on');$('#more').focus()},still?400:5200);
 }
-$('#shut').onclick=()=>{$('#pop').classList.remove('on');cv.focus({preventScroll:true})};
-$('#pop').onclick=e=>{if(e.target.id==='pop')$('#shut').click()};
-onkeydown=e=>{if(e.key==='Escape'&&$('#pop').classList.contains('on'))$('#shut').click()};
+const play=()=>{stage.inert=false;$('#pop').classList.remove('on');cv.focus({preventScroll:true})};
+$('#more').onclick=()=>{const c=$('#card');c.classList.add('swap');setTimeout(()=>{
+  c.replaceChildren($('#hi').content.cloneNode(true));c.classList.remove('swap');$('#yes').focus();$('#yes').onclick=play;
+  // Every no turns into a yes
+  $('#no').onclick=e=>{const b=e.currentTarget;b.textContent='Yes';b.className='go';b.onclick=play;$('#try').textContent='There is a yes in every no <3'};
+},still?0:350)};
 
 // ---- The scene ----
 let gl=null;try{gl=new THREE.WebGLRenderer({canvas:cv,antialias:true})}catch(e){}
@@ -442,7 +455,12 @@ void main(){
 const ripple=(x,z,k)=>{rips[ri].set(x,z,U.T.value,k);ri=(ri+1)%RN;
   for(const p of pads){const dx=p.x-x,dz=p.z-z,d=Math.hypot(dx,dz)+.05,f=k*1.5/(1+d*d*5);p.vx+=dx/d*f;p.vz+=dz/d*f;p.rock=Math.min(.12,p.rock+k*.35/(1+d*2))}
   sway=Math.min(1,sway+k*2/(1+Math.hypot(x,z)*2))};
-let sway=0;
+let sway=0,glow=0;
+const ND=90,dp=new Float32Array(ND*3).fill(-9),dv=new Float32Array(ND*3),dg=new THREE.BufferGeometry();let di=0;dg.setAttribute('position',new THREE.BufferAttribute(dp,3));
+const du={H:{value:600}},drops=new THREE.Points(dg,new THREE.ShaderMaterial({uniforms:du,transparent:true,depthWrite:false,
+vertexShader:'uniform float H;void main(){vec4 m=viewMatrix*vec4(position,1.);gl_PointSize=H*.03/-m.z;gl_Position=projectionMatrix*m;}',
+fragmentShader:'void main(){vec2 q=gl_PointCoord-.5;float d=length(q)*2.;if(d>1.)discard;float s=smoothstep(.45,0.,length(q-vec2(-.14,-.16))*2.);gl_FragColor=vec4(mix(vec3(.35,.62,.7),vec3(1.),s),(.35+.65*s)*smoothstep(1.,.75,d));}'}));drops.frustumCulled=false;drops.renderOrder=8;scene.add(drops);
+const splash=(x,z,n,k)=>{for(let i=0;i<n;i++){const a=i*2.4+Math.random(),o=(.12+Math.random()*.3)*k,j=di*3;dp.set([x+Math.cos(a)*.03,.01,z+Math.sin(a)*.03],j);dv.set([Math.cos(a)*o,(.65+Math.random()*.8)*k,Math.sin(a)*o],j);di=(di+1)%ND}};
 
 // Lily pads: veined leaves that drift, collide and can be pulled around
 const pads=[];
@@ -484,7 +502,7 @@ function find(x,y){aim(x,y);const a=ray.intersectObjects(meshes)[0],b=ray.inters
   if(a&&(!b||a.distance<b.distance))return{petal:petals.find(p=>p.m===a.object),h:a,at:a.point};
   if(b)return{pad:pads.find(p=>p.m===b.object),at:b.point};
   const w=onWater();return w?{water:true,at:w}:null}
-const press=(f,k)=>{if(f&&f.petal){f.petal.m.material.uniforms.hit.value.set(f.h.uv.x,f.h.uv.y,U.T.value,k);f.petal.nv+=.9*k}else if(f&&f.water)ripple(f.at.x,f.at.z,.22*k)};
+const press=(f,k)=>{if(f&&f.petal){f.petal.m.material.uniforms.hit.value.set(f.h.uv.x,f.h.uv.y,U.T.value,k);f.petal.nv+=.9*k;glow=1.6}else if(f&&f.water){ripple(f.at.x,f.at.z,.24*k);splash(f.at.x,f.at.z,18,1)}};
 function zoom(f,x,y){const z=clamp(goal.zoom*f,1,ZMAX),k=1-goal.zoom/z;
   if(z>goal.zoom&&x!=null){aim(x,y);const h=ray.intersectObjects(meshes)[0];if(h)for(const c of 'xyz')goal[c]+=(h.point[c]-goal[c])*k}
   else if(z<goal.zoom){const b=goal.zoom>1?(z-1)/(goal.zoom-1):0;for(const c of 'xyz')goal[c]=HOME[c]+(goal[c]-HOME[c])*b}
@@ -501,7 +519,7 @@ cv.onpointermove=e=>{const x=e.clientX,y=e.clientY,p=pts.get(e.pointerId);
   if(pts.size>2)return;
   if(drag){aim(x,y);const w=onWater();if(w){drag.x=w.x+drag.ox;drag.z=w.z+drag.oz}return}
   if(moved>5){const s=.0062/Math.sqrt(goal.zoom);goal.yaw-=dx*s;goal.pitch=clamp(goal.pitch+dy*s,.05,1.5)}
-  if(Math.hypot(x-trail[0],y-trail[1])>38){trail=[x,y];const f=find(x,y);if(f&&f.water)ripple(f.at.x,f.at.z,.13)}};
+  if(Math.hypot(x-trail[0],y-trail[1])>38){trail=[x,y];const f=find(x,y);if(f&&f.water){ripple(f.at.x,f.at.z,.13);splash(f.at.x,f.at.z,5,.65)}}};
 const up=e=>{pts.delete(e.pointerId);if(!pts.size){drag=null;cv.classList.remove('hold')}};
 cv.onpointerup=cv.onpointercancel=up;cv.onpointerleave=()=>{over=null};
 cv.addEventListener('wheel',e=>{e.preventDefault();const d=e.deltaY*(e.deltaMode===1?30:1);zoom(Math.exp(-clamp(d,-120,120)*(e.ctrlKey?.012:.0022)),e.clientX,e.clientY)},{passive:false});
@@ -522,7 +540,7 @@ function float(dt){
     p.m.rotation.set(Math.sin(T*3.1+p.ph)*p.rock+Math.sin(T*.8+p.ph)*.008*s+p.vz*.05,p.a,Math.cos(T*2.7+p.ph)*p.rock-p.vx*.05,'XZY')}
 }
 function size(){W=stage.clientWidth||1;H=stage.clientHeight||1;gl.setPixelRatio(PR);gl.setSize(W,H,false);const w=Math.round(W*PR),h=Math.round(H*PR);
-  wu.res.value.set(w,h);mirror.setSize(w>>1||1,h>>1||1);bA.setSize(w>>2||1,h>>2||1);bB.setSize(w>>2||1,h>>2||1);fu.H.value=h;cam.aspect=W/H;dist=Math.max(3.6,1.22/(.344*cam.aspect))}
+  wu.res.value.set(w,h);mirror.setSize(w>>1||1,h>>1||1);bA.setSize(w>>2||1,h>>2||1);bB.setSize(w>>2||1,h>>2||1);fu.H.value=du.H.value=h;cam.aspect=W/H;dist=Math.max(3.6,1.22/(.344*cam.aspect))}
 const t00=performance.now();
 function frame(t,dt){
   U.T.value=(t-t00)/1000;const T=U.T.value;
@@ -531,7 +549,7 @@ function frame(t,dt){
   const slow=opened&&t-openAt<5000?1.1:9,e=1-Math.exp(-dt*slow);
   if(!still&&t-hold>6000&&goal.zoom<1.05)goal.yaw+=dt*.07;
   for(const c in now)now[c]+=(goal[c]-now[c])*e;shift+=((opened?-.05:.15)-shift)*Math.min(1,dt*1.2);
-  wu.lit.value=.35+.65*open;for(const a of anth){a.visible=open>.1;a.scale.setScalar(clamp(open*1.4-.1,.01,1))}pod.visible=open>.1;lamp.intensity=.1+.22*open;
+  glow*=Math.exp(-dt*.75);wu.lit.value=.35+.65*open+glow;for(let i=0;i<ND;i++){const j=i*3;if(dp[j+1]<-1)continue;dv[j+1]-=3.2*dt;for(let c=0;c<3;c++)dp[j+c]+=dv[j+c]*dt;if(dp[j+1]<0)dp[j+1]=-9}dg.attributes.position.needsUpdate=true;for(const a of anth){a.visible=open>.1;a.scale.setScalar(clamp(open*1.4-.1,.01,1))}pod.visible=open>.1;lamp.intensity=.1+.22*open;
   sway*=Math.exp(-dt*.8);if(!still)root.rotation.set(Math.sin(T*2.1)*.02*sway+Math.sin(T*.6)*.006,0,Math.cos(T*1.8)*.02*sway+Math.cos(T*.5)*.006);
   for(const p of petals){const x=clamp(open*1.3-p.r*.07,0,1),k=x*(2-x);p.nv+=(-p.nod*38-p.nv*3.2)*dt;p.nod+=p.nv*dt;p.warm+=((over===p?1:0)-p.warm)*Math.min(1,dt*7);p.m.material.uniforms.warm.value=p.warm;
     p.m.rotation.x=-p.shut*(1-k)+(p.lean+(still?0:Math.sin(T*.8+p.ph)*.011))*k+p.nod*.14;p.m.scale.setScalar(.62+.38*k)}
@@ -541,8 +559,8 @@ function frame(t,dt){
   root.scale.y=1;root.updateMatrixWorld(true);
   for(const p of petals){p.c.copy(p.m.geometry.userData.mid);p.m.localToWorld(p.c);p.m.renderOrder=-p.c.distanceTo(cam.position)}
   // reflection
-  dome.visible=water.visible=flies.visible=false;for(const p of pads)p.m.visible=false;root.scale.y=-1;gl.setRenderTarget(mirror);gl.clear();gl.render(scene,cam);
-  dome.visible=water.visible=flies.visible=true;for(const p of pads)p.m.visible=true;root.scale.y=1;
+  dome.visible=water.visible=flies.visible=drops.visible=false;for(const p of pads)p.m.visible=false;root.scale.y=-1;gl.setRenderTarget(mirror);gl.clear();gl.render(scene,cam);
+  dome.visible=water.visible=flies.visible=drops.visible=true;for(const p of pads)p.m.visible=true;root.scale.y=1;
   // soft copy for the glow, then the picture itself
   wu.res.value.set(bA.width,bA.height);gl.setRenderTarget(bA);gl.clear();gl.render(scene,cam);
   blur.uniforms.t.value=bA.texture;blur.uniforms.cut.value=.36;blur.uniforms.d.value.set(1.5/bA.width,0);pass(blur,bB);
