@@ -45,5 +45,5 @@ export const EXHIBITS = [
   { id: 'hologram-1', room: 'holograms', picture: 8, tint: '#2f8fb8', title: 'Sky', text: 'Made of light, like most good memories.' },
   { id: 'hologram-2', room: 'holograms', picture: 5, tint: '#c0607f', title: 'Rose', text: 'Soft light for a soft heart.' },
   { id: 'hologram-3', room: 'holograms', picture: 2, tint: '#b98420', title: 'Sunlight', text: 'Warm from every side.' },
-  { id: 'hologram-4', room: 'holograms', picture: 7, tint: '#7a62bd', title: 'Lilac', text: 'The last light in the museum, and the one that stays on.' },
+  { id: 'hologram-4', room: 'holograms', picture: 6, tint: '#7a62bd', title: 'Lilac', text: 'The last light in the museum, and the one that stays on.' },
 ];

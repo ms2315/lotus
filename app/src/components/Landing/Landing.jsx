@@ -32,7 +32,7 @@ export function Landing({ returning, onSetOut, onArrive }) {
   useEffect(() => {
     if (!scene || destination) return;
     if (choosing) scene.offerPaths();
-    else if (line >= 0) scene.introduce(LINES[line].place ?? null);
+    else if (line >= 0) scene.introduce(LINES[line].place ?? null, LINES[line].close);
   }, [scene, line, choosing, destination]);
 
   useEffect(() => {

@@ -54,14 +54,14 @@ void main() {
   gl_FragColor = vec4(tint, .2 * pow(1. - vUv.y, 1.6));
 }`;
 
-/** A figure made of light over a projector. It sways slowly, so the depth shows. */
+/** A figure made of light over a projector. It sways a little: turning further would narrow the face. */
 export async function createHologram({ picture, tint }, { time, reducedMotion }) {
   const [photo, relief] = await Promise.all([loadPicture(picture, 'photo'), loadPicture(picture, 'relief')]);
   const maxHeight = 1.95;
   const color = new Color(tint);
 
   const figure = new Mesh(
-    createReliefGeometry(relief.image, { maxHeight, maxWidth: 1.5, depth: 0.42 }),
+    createReliefGeometry(relief.image, { maxHeight, maxWidth: 1.5 }),
     new ShaderMaterial({
       uniforms: {
         photo: { value: photo },
@@ -107,7 +107,7 @@ export async function createHologram({ picture, tint }, { time, reducedMotion })
     group,
     update(now) {
       if (reducedMotion) return;
-      figure.rotation.y = Math.sin(now * 0.6 + picture) * 0.55;
+      figure.rotation.y = Math.sin(now * 0.6 + picture) * 0.2;
       figure.position.y = 0.55 + Math.sin(now * 1.1 + picture) * 0.025;
     },
     dispose() {

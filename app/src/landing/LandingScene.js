@@ -70,9 +70,9 @@ export class LandingScene {
   // ---- Called by the page ----
 
   /** He speaks: to the visitor, or about the path to `place`. */
-  introduce(place) {
+  introduce(place, close = false) {
     this.#pace = 1.5;
-    this.#shot = place ? DESTINATIONS[place] : SHOTS.welcome;
+    this.#shot = place ? DESTINATIONS[place] : close ? SHOTS.portrait : SHOTS.welcome;
     this.#point(place);
   }
 

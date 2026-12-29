@@ -38,5 +38,6 @@ export const createWay = ({ way }) => new CatmullRomCurve3(way);
 export const SHOTS = {
   arrival: { eye: v(0, 11, 25), look: v(0, 1.5, -6) },
   welcome: { eye: v(0, 1.75, 5), look: v(0, 0.95, 0) },
+  portrait: { eye: v(0.35, 1.7, 2.7), look: v(0, 1.3, 0) },
   choice: { eye: v(0, 4.2, 11.5), look: v(0, 0.2, -3) },
 };

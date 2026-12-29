@@ -116,7 +116,7 @@
 .back {
   display: grid;
   place-items: center;
-  padding: 14%;
+  padding: 7% 6%;
   border-radius: 8px 2px 2px 8px;
   background: linear-gradient(270deg, rgba(120, 88, 55, 0.3), transparent 9%), #f5ecdb;
   transform: rotateY(180deg);
@@ -165,14 +165,21 @@
 .page {
   position: relative;
   height: 100%;
-  padding: 10% 9% 14% 12%;
+  padding: 9% 9% 11% 12%;
   overflow-y: auto;
   font-size: clamp(15px, calc(var(--page-width) * 0.046), 20px);
-  line-height: 1.7;
+  line-height: 1.6;
 }
 
 .page p {
   margin: 0 0 1em;
+}
+
+.page p:first-of-type::first-letter {
+  float: left;
+  padding-right: 0.08em;
+  color: #a5642f;
+  font: 400 3em / 0.86 var(--display);
 }
 
 .heading {
@@ -220,11 +227,69 @@
   color: #a08565;
 }
 
-.aside {
+.photo {
+  position: relative;
+  width: 88%;
   margin: 0;
-  color: #8a6a4c;
-  font: 400 calc(var(--page-width) * 0.062) / 1.45 var(--display);
+  padding: 3.4% 3.4% 0;
+  background: #fffdf8;
+  box-shadow: 0 1px 2px rgba(90, 62, 38, 0.3), 0 10px 22px rgba(90, 62, 38, 0.2);
+  transform: rotate(var(--tilt));
+}
+
+/* Two strips of paper tape hold it */
+.photo::before,
+.photo::after {
+  content: '';
+  position: absolute;
+  top: -2.4%;
+  width: 24%;
+  height: 5%;
+  background: rgba(222, 200, 158, 0.72);
+}
+
+.photo::before {
+  left: -5%;
+  transform: rotate(-32deg);
+}
+
+.photo::after {
+  right: -5%;
+  transform: rotate(32deg);
+}
+
+.photo img,
+.photo .waiting {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 3.75;
+  object-fit: cover;
+  object-position: 50% 30%;
+  background: #ece2cf;
+}
+
+.photo figcaption {
+  padding: 4% 2% 5%;
+  color: #6b4a30;
+  font: 500 calc(var(--page-width) * 0.068) / 1.15 Caveat, cursive;
   text-align: center;
+}
+
+.photo.small {
+  position: relative;
+  float: right;
+  width: 40%;
+  margin: 0 -2% 3% 6%;
+}
+
+.small img,
+.small .waiting {
+  aspect-ratio: 3 / 3.6;
+}
+
+.small figcaption {
+  height: 10px;
+  padding: 0;
 }
 
 .diary :focus-visible {
@@ -234,8 +299,8 @@
 /* One page fills a phone; read pages turn away to the left */
 @media (max-aspect-ratio: 1/1) {
   .diary {
-    --page-width: min(84vw, 52vh);
-    --page-height: calc(var(--page-width) * 1.42);
+    --page-width: min(86vw, 44vh);
+    --page-height: calc(var(--page-width) * 1.68);
   }
 
   .book {
@@ -244,5 +309,18 @@
 
   .open {
     transform: rotateX(6deg);
+  }
+
+  .photo.small {
+    width: 54%;
+  }
+
+  .index + .photo.small {
+    margin-top: 12%;
+  }
+
+  .small figcaption {
+    height: auto;
+    padding: 5% 0 6%;
   }
 }

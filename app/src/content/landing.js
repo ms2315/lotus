@@ -1,4 +1,5 @@
-// The first page. The guide speaks the lines in order; a line with `place` introduces that path.
+// The first page. The guide speaks the lines in order; a line with `place` introduces that path,
+// and `close` brings the camera near him.
 
 export const LANDING = {
   title: 'White Lotus World',
@@ -9,6 +10,7 @@ export const LANDING = {
 
 export const LINES = [
   { text: 'Welcome to the White Lotus World.' },
+  { close: true, text: 'I am ms23, the creator. I made this place, one petal at a time.' },
   { text: 'Three paths begin here. Let me show you where they go.' },
   { place: 'pond', text: 'This one leads to the pond, where a white lotus opens under the moon.' },
   { place: 'museum', text: 'Straight ahead is the museum, with portraits, sketches, statues and holograms.' },

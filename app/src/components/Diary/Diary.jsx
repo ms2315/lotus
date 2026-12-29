@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
-import { CHAPTERS, DIARY } from '../../content/diary.js';
+import { DIARY, PAGES } from '../../content/diary.js';
 import { Button } from '../Button/Button.jsx';
-import { Chapter } from './Chapter.jsx';
 import { ChapterIndex } from './ChapterIndex.jsx';
 import { Cover } from './Cover.jsx';
 import styles from './Diary.module.css';
 import { Leaf } from './Leaf.jsx';
+import { Page } from './Page.jsx';
+import { Photo } from './Photo.jsx';
 
-const LAST = CHAPTERS.length + 1; // 0 closed, 1 index, then the chapters
+const LAST = PAGES.length + 1; // 0 closed, 1 index, then the pages
 const SWIPE = 45;
 
 /** A 3D book. `turned` counts the leaves lying on the left, the cover included. */
@@ -40,17 +41,17 @@ export default function Diary({ onLeave }) {
       id: 'cover',
       cover: true,
       front: <Cover onOpen={() => turnTo(1)} />,
-      back: <p className={styles.aside}>{DIARY.indexAside}</p>,
+      back: <Photo {...DIARY.indexPhoto} />,
     },
     {
       id: 'index',
       front: <ChapterIndex onChoose={(index) => turnTo(index + 2)} />,
-      back: <p className={styles.aside}>{CHAPTERS[0].aside}</p>,
+      back: <Photo {...PAGES[0].photo} />,
     },
-    ...CHAPTERS.map((chapter, i) => ({
-      id: chapter.id,
-      front: <Chapter chapter={chapter} number={i + 1} />,
-      back: <p className={styles.aside}>{CHAPTERS[i + 1]?.aside}</p>,
+    ...PAGES.map((page, i) => ({
+      id: page.id,
+      front: <Page page={page} number={i + 1} />,
+      back: PAGES[i + 1] && <Photo {...PAGES[i + 1].photo} />,
     })),
   ];
 

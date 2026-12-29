@@ -2,6 +2,9 @@ import { BufferGeometry, Float32BufferAttribute } from 'three';
 
 const ROWS = 180;
 
+// Shallow, like a carved relief: more depth stretches a face as soon as it is seen from the side
+const DEPTH = 0.2;
+
 function readPixels(image) {
   const canvas = document.createElement('canvas');
   canvas.width = image.width;
@@ -27,13 +30,42 @@ function findFigure(pixels, width, height) {
 }
 
 /**
+ * Photos taken from above or below lean the whole figure, which pushes the head back.
+ * Returns a factor per row (v from 0 to 1) that stands it upright again.
+ */
+function measureLean(pixels, width, height) {
+  let n = 0;
+  let sumV = 0;
+  let sumZ = 0;
+  let sumVV = 0;
+  let sumVZ = 0;
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const i = (y * width + x) * 4;
+      if (pixels[i + 1] < 128) continue;
+      const v = y / height;
+      const z = pixels[i] / 255;
+      n += 1;
+      sumV += v;
+      sumZ += z;
+      sumVV += v * v;
+      sumVZ += v * z;
+    }
+  }
+  const slope = (n * sumVZ - sumV * sumZ) / (n * sumVV - sumV * sumV);
+  const mean = sumZ / n;
+  return (v) => mean / Math.max(0.15, mean + slope * (v - sumV / n));
+}
+
+/**
  * Raises a figure out of a relief picture (red: height, green: cutout).
  * It stands on y = 0, fits into maxHeight by maxWidth, and is closed at the back.
  */
-export function createReliefGeometry(image, { maxHeight, maxWidth, depth }) {
+export function createReliefGeometry(image, { maxHeight, maxWidth }) {
   const { width, height } = image;
   const pixels = readPixels(image);
   const box = findFigure(pixels, width, height);
+  const upright = measureLean(pixels, width, height);
   const aspect = width / height;
   const scale = Math.min(maxHeight / (box.bottom - box.top), maxWidth / ((box.right - box.left) * aspect));
   const columns = Math.round(ROWS * aspect);
@@ -56,9 +88,9 @@ export function createReliefGeometry(image, { maxHeight, maxWidth, depth }) {
         const u = i / columns;
         const v = j / ROWS;
         // The back is only a smooth echo of the front
-        const raised = sample(u, v, 0);
+        const raised = Math.min(1, sample(u, v, 0) * upright(v));
         const z = side > 0 ? raised : Math.min(raised, 0.45);
-        positions.push((u - centre) * aspect * scale, (box.bottom - v) * scale, z * side * depth);
+        positions.push((u - centre) * aspect * scale, (box.bottom - v) * scale, z * side * DEPTH);
         uvs.push(u, 1 - v);
       }
     }

@@ -12,7 +12,7 @@ export function Leaf({ index, count, turned, current, cover = false, front, back
       <div className={`${styles.side} ${styles.front}`} inert={!current}>
         {front}
       </div>
-      <div className={`${styles.side} ${styles.back}`} aria-hidden="true">
+      <div className={`${styles.side} ${styles.back}`} inert={!turned}>
         {back}
       </div>
     </div>

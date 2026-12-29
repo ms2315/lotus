@@ -2,7 +2,7 @@ import { CanvasTexture, CylinderGeometry, DoubleSide, Group, Mesh, MeshStandardM
 import { createReliefGeometry } from './createReliefGeometry.js';
 import { loadPicture } from './gallery.js';
 
-/** Keeps only a breath of the photo's light and dark, so the figure reads as pale marble. */
+/** Keeps only a little of the photo's light and dark, so the figure reads as pale marble. */
 function createMarbleTexture(photo) {
   const { width, height } = photo;
   const canvas = document.createElement('canvas');
@@ -17,7 +17,7 @@ function createMarbleTexture(photo) {
     const x = (i / 4) % width;
     const y = Math.floor(i / 4 / width);
     const vein = Math.abs(Math.sin(x * 0.011 + y * 0.017 + 2.2 * Math.sin(y * 0.009 + x * 0.004))) < 0.025 ? 0.03 : 0;
-    const tone = 0.7 + 0.3 * Math.pow(light, 0.55) - vein;
+    const tone = 0.5 + 0.5 * Math.pow(light, 0.6) - vein;
     data[i] = 252 * tone;
     data[i + 1] = 248 * tone;
     data[i + 2] = 240 * tone;
@@ -51,7 +51,7 @@ export async function createStatue({ picture }) {
   const plinthHeight = 0.62;
 
   const figure = new Mesh(
-    createReliefGeometry(relief.image, { maxHeight: 2, maxWidth: 1.5, depth: 0.42 }),
+    createReliefGeometry(relief.image, { maxHeight: 2, maxWidth: 1.5 }),
     new MeshStandardMaterial({
       map: createMarbleTexture(photo.image),
       alphaMap: relief,
