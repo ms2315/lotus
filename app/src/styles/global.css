@@ -1,0 +1,48 @@
+:root {
+  color-scheme: dark;
+  --ink: #f6fbf7;
+  --soft: #b9d3d6;
+  --gold: #f6cf73;
+  --display: Marcellus, Georgia, serif;
+  --text: "Noto Sans", "Noto Sans Armenian", "Noto Sans Bengali", "Noto Sans Canadian Aboriginal",
+    "Noto Sans Cherokee", "Noto Sans Devanagari", "Noto Sans Ethiopic", "Noto Sans Georgian",
+    "Noto Sans Gujarati", "Noto Sans Gurmukhi", "Noto Sans Kannada", "Noto Sans Khmer",
+    "Noto Sans Lao", "Noto Sans Malayalam", "Noto Sans Myanmar", "Noto Sans Oriya",
+    "Noto Sans Sinhala", "Noto Sans Tamil", "Noto Sans Telugu", "Noto Sans Thaana",
+    "Noto Serif Tibetan", system-ui, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: #04131b;
+  color: var(--ink);
+  font: 16px/1.55 var(--text);
+}
+
+h2 {
+  margin: 0;
+  font: 400 clamp(34px, 5vw, 52px) / 1.1 var(--display);
+  text-wrap: balance;
+}
+
+:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition-duration: 0.01s !important;
+    transition-delay: 0s !important;
+    animation: none !important;
+  }
+}

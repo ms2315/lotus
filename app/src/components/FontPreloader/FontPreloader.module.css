@@ -1,0 +1,8 @@
+.preloader {
+  position: absolute;
+  width: 100vw;
+  height: 1px;
+  overflow: hidden;
+  visibility: hidden;
+  pointer-events: none;
+}

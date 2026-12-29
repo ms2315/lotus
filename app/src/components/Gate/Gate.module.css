@@ -1,0 +1,69 @@
+.gate {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  padding: 24px 20px max(7vh, 28px);
+  overflow-y: auto;
+  text-align: center;
+  background: linear-gradient(rgba(3, 15, 22, 0.1) 30%, rgba(3, 15, 22, 0.86) 68%);
+  transition: opacity 1.8s;
+}
+
+.leaving {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.content {
+  width: 100%;
+  max-width: 720px;
+  transition: opacity 0.35s, transform 0.35s;
+}
+
+.swapping {
+  opacity: 0;
+  transform: translateY(12px);
+}
+
+.title {
+  outline: 0;
+  font-size: clamp(26px, 4.2vw, 42px);
+  line-height: 1.22;
+  text-shadow: 0 2px 18px #03141c;
+}
+
+.note {
+  max-width: 56ch;
+  margin: 12px auto 0;
+  color: var(--soft);
+  font-size: 17px;
+}
+
+.error {
+  min-height: 1.6em;
+  color: #ffc9b8;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: center;
+  margin-top: 24px;
+}
+
+.pin {
+  width: 190px;
+  min-height: 48px;
+  padding: 0 0 0 0.42em;
+  border: 1px solid #7fb0b6;
+  border-radius: 24px;
+  background: rgba(5, 30, 40, 0.78);
+  color: var(--ink);
+  font: 26px var(--text);
+  letter-spacing: 0.42em;
+  text-align: center;
+}
