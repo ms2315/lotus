@@ -11,6 +11,7 @@ export default function Museum({ onLeave }) {
   const { containerRef, canvasRef, scene, exhibitId, failed } = useMuseumScene();
   const [line, setLine] = useState(0); // of the welcome; past the end the visit begins
   const [last, setLast] = useState(-1); // where the guided walk is
+  const [wanted, setWanted] = useState(null); // chosen before the museum had finished loading
   const greeting = line < WELCOME.length;
   const exhibit = EXHIBITS[indexOf(exhibitId)];
 
@@ -18,12 +19,18 @@ export default function Museum({ onLeave }) {
     if (exhibitId) setLast(indexOf(exhibitId));
   }, [exhibitId]);
 
+  useEffect(() => {
+    if (!scene || wanted === null) return;
+    scene.visit(EXHIBITS[wanted].id);
+    setWanted(null);
+  }, [scene, wanted]);
+
   useEffect(() => canvasRef.current.focus({ preventScroll: true }), [canvasRef]);
 
   function visit(index) {
     setLine(WELCOME.length);
     setLast(index);
-    scene?.visit(EXHIBITS[index].id);
+    setWanted(index);
   }
 
   function walkFreely() {

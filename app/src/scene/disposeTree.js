@@ -5,6 +5,8 @@ export function disposeTree(root) {
     for (const material of [node.material].flat()) {
       if (!material) continue;
       material.map?.dispose();
+      material.alphaMap?.dispose();
+      material.bumpMap?.dispose();
       material.dispose();
     }
     if (node.isInstancedMesh) node.dispose();

@@ -28,13 +28,17 @@ function addBox(group, material, [width, height, depth], [x, y, z]) {
   return box;
 }
 
+/** The letters are a mask over one flat colour, so they stay clear from far away. */
 function createLettering(text, width, height, color) {
+  const alphaMap = createTextTexture([{ text, y: 0.5, size: 150 }], {
+    width: 1024,
+    height: (1024 * height) / width,
+    ground: '#000000',
+    color: '#ffffff',
+  });
   return new Mesh(
     new PlaneGeometry(width, height),
-    new MeshBasicMaterial({
-      map: createTextTexture([{ text, y: 0.5, size: 150 }], { width: 1024, height: (1024 * height) / width, color }),
-      transparent: true,
-    }),
+    new MeshBasicMaterial({ color, alphaMap, transparent: true, depthWrite: false }),
   );
 }
 
