@@ -265,8 +265,7 @@
   transform: rotate(32deg);
 }
 
-.photo img,
-.photo .waiting {
+.photo img {
   display: block;
   width: 100%;
   aspect-ratio: 3 / 3.75;
@@ -289,8 +288,7 @@
   margin: 0 -2% 3% 6%;
 }
 
-.small img,
-.small .waiting {
+.small img {
   aspect-ratio: 3 / 3.6;
 }
 

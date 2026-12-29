@@ -10,7 +10,6 @@
     "dev": "vite",
     "clean": "node -e \"fs.rmSync('../assets',{recursive:true,force:true})\"",
     "build": "npm run clean && vite build",
-    "lock-gallery": "node scripts/lock_gallery.mjs",
     "preview": "vite preview"
   },
   "dependencies": {

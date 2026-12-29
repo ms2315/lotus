@@ -20,20 +20,12 @@ root by hand: they are build output, and the next build overwrites them.
 
 ## Pictures
 
-This repository and the site are public, so the real pictures are published encrypted.
-`app/gallery/` holds:
-
-- `demo/`: faceless drawings, shown to everyone
-- `locked/`: the real artworks, encrypted with AES-GCM
-- `private/` and `private.key`: the originals of `locked/` and their key, both ignored by git
-
-The site shows the real artworks when it is opened with the private link,
-`https://ms2315.github.io/lotus/#key=` followed by the contents of `private.key`. The browser
-remembers the key. Keep a copy of `private.key`: without it the link cannot be made again.
-
-To change pictures, run `app/scripts/prepare_photos.py` (it works on this computer only; see
-the notes at its top), then `npm run lock-gallery` and `npm run build`. The portrait designs
-are in `app/scripts/design_portraits.py`, the demo drawings in `make_demo_gallery.py`.
+The pictures in `app/gallery/pictures/` are public, like the rest of this repository.
+Each is `NN-art`, `NN-sketch`, `NN-photo` or `NN-relief`; the last two make a statue or
+hologram. To add one, make it with `app/scripts/prepare_photos.py` (see the notes at its
+top), copy the files the site needs into that folder, and run `npm run build`. The portrait
+designs are in `app/scripts/design_portraits.py`. `app/gallery/private/` holds the working
+copies and is ignored by git.
 
 ## Structure
 
