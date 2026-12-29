@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { EXHIBITS, MUSEUM, ROOMS, WELCOME } from '../../content/museum.js';
 import { Button } from '../Button/Button.jsx';
+import { UnlockButton } from '../UnlockButton/UnlockButton.jsx';
 import styles from './Museum.module.css';
 import { useMuseumScene } from './useMuseumScene.js';
 
@@ -49,6 +50,7 @@ export default function Museum({ onLeave }) {
         <Button variant="light" onClick={onLeave}>
           Back to the paths
         </Button>
+        <UnlockButton />
         <nav className={styles.rooms} aria-label="Rooms">
           {ROOMS.map(({ id, name }) => (
             <Button

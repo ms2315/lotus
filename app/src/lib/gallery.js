@@ -1,22 +1,12 @@
+import { readSecret } from './privateLink.js';
+
 const byName = (files) =>
   Object.fromEntries(Object.entries(files).map(([path, url]) => [path.split('/').pop().split('.')[0], url]));
 
 const DEMO = byName(import.meta.glob('/gallery/demo/*.{webp,png}', { eager: true, query: '?url', import: 'default' }));
 const LOCKED = byName(import.meta.glob('/gallery/locked/*.bin', { eager: true, query: '?url', import: 'default' }));
 
-const STORAGE = 'lotus-gallery-key';
 const TYPES = { relief: 'image/png' };
-
-/** The key comes with the private link (#key=...) and is remembered on this device. */
-function readSecret() {
-  const fromLink = new URLSearchParams(window.location.hash.slice(1)).get('key');
-  try {
-    if (fromLink) localStorage.setItem(STORAGE, fromLink);
-    return fromLink ?? localStorage.getItem(STORAGE);
-  } catch {
-    return fromLink; // storage is switched off
-  }
-}
 
 async function importKey() {
   const secret = readSecret();

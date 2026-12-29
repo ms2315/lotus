@@ -7,6 +7,7 @@ import styles from './Diary.module.css';
 import { Leaf } from './Leaf.jsx';
 import { Page } from './Page.jsx';
 import { Photo } from './Photo.jsx';
+import { UnlockButton } from '../UnlockButton/UnlockButton.jsx';
 
 const LAST = PAGES.length + 1; // 0 closed, 1 index, then the pages
 const SWIPE = 45;
@@ -70,6 +71,7 @@ export default function Diary({ onLeave }) {
         <Button variant="light" onClick={onLeave}>
           Back to the paths
         </Button>
+        <UnlockButton />
       </div>
 
       <div className={styles.table}>
