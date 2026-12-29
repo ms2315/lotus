@@ -1,3 +1,6 @@
 node_modules/
 *.log
 .DS_Store
+
+# Real photos. Pushing them would make them public.
+app/gallery/private/

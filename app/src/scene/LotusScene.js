@@ -120,6 +120,11 @@ export class LotusScene {
     this.rig.reset();
   }
 
+  setPaused(paused) {
+    cancelAnimationFrame(this.#frameRequest);
+    if (!paused) this.#frameRequest = requestAnimationFrame(this.#loop);
+  }
+
   dispose() {
     cancelAnimationFrame(this.#frameRequest);
     this.resizeObserver.disconnect();

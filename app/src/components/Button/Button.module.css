@@ -9,6 +9,27 @@
   cursor: pointer;
 }
 
+/* For the light rooms */
+.light {
+  border-color: #cdb999;
+  background: rgba(255, 252, 246, 0.92);
+  color: #4d3b2c;
+}
+
+.light:hover {
+  border-color: #8a6a4c;
+}
+
+.light[aria-current='true'] {
+  background: #7a5a3f;
+  color: #fffaf1;
+}
+
+.button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
 .quiet:hover {
   border-color: var(--gold);
 }

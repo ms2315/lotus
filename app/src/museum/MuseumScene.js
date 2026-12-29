@@ -1,0 +1,240 @@
+import {
+  BoxGeometry,
+  Color,
+  DirectionalLight,
+  HemisphereLight,
+  Mesh,
+  MeshBasicMaterial,
+  PCFSoftShadowMap,
+  Scene,
+  sRGBEncoding,
+  Vector3,
+  WebGLRenderer,
+} from 'three';
+import { EXHIBITS } from '../content/museum.js';
+import { clamp } from '../lib/math.js';
+import { disposeTree } from '../scene/disposeTree.js';
+import { QualityGovernor } from '../scene/quality.js';
+import { createBuilding } from './building/createBuilding.js';
+import { MuseumInput } from './controls/MuseumInput.js';
+import { VisitorCamera } from './controls/VisitorCamera.js';
+import { Walker } from './controls/Walker.js';
+import { createExhibit } from './exhibits/createExhibit.js';
+import { Guide } from './people/Guide.js';
+import { ENTRANCE, PLACES } from './plan.js';
+import { toLinearColors } from './toLinearColors.js';
+
+const SUN = new Vector3(3, 7, 4);
+const INTRO_EYE = new Vector3(0.35, 1.55, ENTRANCE.z + 2.7);
+
+/** The museum. Like LotusScene it owns its renderer and frame loop and knows nothing about React. */
+export class MuseumScene {
+  #time = { value: 0 };
+  #startedAt = performance.now();
+  #lastFrame = performance.now();
+  #frameRequest = 0;
+  #governor = new QualityGovernor();
+  #disposed = false;
+  #pieces = new Map(); // id -> { exhibit, place, target, piece }
+
+  /** `onArrive(id)` is called at a piece, `onLeave()` when he walks on. */
+  constructor({ canvas, container, reducedMotion, onArrive, onLeave }) {
+    Object.assign(this, { container, reducedMotion, onArrive, onLeave });
+
+    this.renderer = new WebGLRenderer({ canvas, antialias: true });
+    this.renderer.outputEncoding = sRGBEncoding;
+    this.renderer.shadowMap.enabled = true;
+    this.renderer.shadowMap.type = PCFSoftShadowMap;
+
+    this.scene = new Scene();
+    this.scene.background = new Color(0xf3eee5).convertSRGBToLinear();
+    this.#createLight();
+    this.building = createBuilding();
+    this.scene.add(toLinearColors(this.building.group));
+
+    this.guide = new Guide();
+    this.guide.position.set(ENTRANCE.x, 0, ENTRANCE.z);
+    this.scene.add(toLinearColors(this.guide.group));
+    this.walker = new Walker(this.guide);
+    this.view = new VisitorCamera();
+    this.input = new MuseumInput({
+      canvas,
+      view: this.view,
+      targets: () => [this.building.floor, this.building.walls, ...this.#targets()],
+      onTap: this.#onTap,
+    });
+
+    this.#hangExhibits();
+    this.#greet();
+
+    this.#resize();
+    this.resizeObserver = new ResizeObserver(this.#resize);
+    this.resizeObserver.observe(container);
+    this.#frameRequest = requestAnimationFrame(this.#loop);
+  }
+
+  // ---- Called by the page ----
+
+  /** Walks to a piece and presents it. */
+  visit(id) {
+    const entry = this.#pieces.get(id);
+    this.#leave();
+    this.walker.goTo(entry.stand, () => this.#present(entry));
+  }
+
+  /** Ends the greeting and hands the walk over to the visitor. */
+  walkFreely() {
+    this.#leave();
+  }
+
+  dispose() {
+    this.#disposed = true;
+    cancelAnimationFrame(this.#frameRequest);
+    this.resizeObserver.disconnect();
+    this.input.dispose();
+    for (const { piece } of this.#pieces.values()) piece?.dispose?.();
+    disposeTree(this.scene);
+    this.renderer.dispose();
+  }
+
+  // ---- Setting up ----
+
+  #createLight() {
+    this.scene.add(new HemisphereLight(0xffffff, 0xe2d6c6, 0.94));
+    this.sun = new DirectionalLight(0xfff3df, 0.4);
+    this.sun.castShadow = true;
+    this.sun.shadow.mapSize.set(1024, 1024);
+    this.sun.shadow.bias = -0.0006;
+    this.sun.shadow.normalBias = 0.03;
+    Object.assign(this.sun.shadow.camera, { left: -8, right: 8, top: 8, bottom: -8, near: 0.5, far: 22 });
+    this.scene.add(this.sun, this.sun.target);
+  }
+
+  #hangExhibits() {
+    const taken = {};
+    const invisible = new MeshBasicMaterial({ visible: false });
+
+    for (const exhibit of EXHIBITS) {
+      const index = (taken[exhibit.room] = (taken[exhibit.room] ?? -1) + 1);
+      const { x, z, facing } = PLACES[exhibit.room][index];
+      const ahead = { x: Math.sin(facing), z: Math.cos(facing) };
+      const right = { x: ahead.z, z: -ahead.x };
+      const isLotus = exhibit.room === 'hall';
+      const at = (forward, sideways, y) =>
+        new Vector3(x + ahead.x * forward + right.x * sideways, y, z + ahead.z * forward + right.z * sideways);
+
+      // A simple block to tap, there before the picture has loaded
+      const target = new Mesh(new BoxGeometry(2, 2.8, 0.7), invisible);
+      target.position.set(x, 1.5, z);
+      target.rotation.y = facing;
+      target.userData.exhibit = exhibit.id;
+      this.scene.add(target);
+
+      const entry = {
+        exhibit,
+        facing,
+        target,
+        piece: null,
+        stand: at(isLotus ? 2 : 1.35, isLotus ? 1.5 : 1.5, 0),
+        eye: at(isLotus ? 5.6 : 4.8, 0.2, 1.65),
+        look: at(0, 0.2, isLotus ? 1.35 : 1.3),
+      };
+      this.#pieces.set(exhibit.id, entry);
+    }
+    this.#loadPieces();
+  }
+
+  /** One after the other, with a pause between them, so that walking stays smooth. */
+  async #loadPieces() {
+    const context = { time: this.#time, reducedMotion: this.reducedMotion };
+    for (const entry of this.#pieces.values()) {
+      const { exhibit, target, facing } = entry;
+      try {
+        const piece = await createExhibit(exhibit, context);
+        if (this.#disposed) {
+          piece.dispose?.();
+          disposeTree(piece.group);
+          return;
+        }
+        piece.group.position.set(target.position.x, 0, target.position.z);
+        piece.group.rotation.y = facing;
+        this.scene.add(toLinearColors(piece.group));
+        entry.piece = piece;
+      } catch (error) {
+        console.warn(`"${exhibit.title}" could not be shown.`, error);
+      }
+      await new Promise((resolve) => setTimeout(resolve, 30));
+      if (this.#disposed) return;
+    }
+  }
+
+  #targets() {
+    return [...this.#pieces.values()].map(({ target }) => target);
+  }
+
+  #greet() {
+    this.guide.present(true);
+    this.view.focus(INTRO_EYE, new Vector3(0, 1.25, ENTRANCE.z), true);
+  }
+
+  // ---- Walking ----
+
+  #onTap = ({ object, point }) => {
+    if (object.userData.exhibit) {
+      this.visit(object.userData.exhibit);
+    } else if (object === this.building.floor) {
+      this.#leave();
+      this.walker.goTo(point);
+    }
+  };
+
+  #present({ exhibit, facing, eye, look }) {
+    // Half towards the piece, half towards the visitor
+    this.guide.face(facing - 0.55);
+    this.guide.present(true);
+    this.view.focus(eye, look);
+    this.onArrive(exhibit.id);
+  }
+
+  #leave() {
+    this.guide.present(false);
+    this.view.release();
+    this.onLeave();
+  }
+
+  // ---- Frame loop ----
+
+  #resize = () => {
+    const width = this.container.clientWidth || 1;
+    const height = this.container.clientHeight || 1;
+    this.renderer.setPixelRatio(this.#governor.pixelRatio);
+    this.renderer.setSize(width, height, false);
+    this.view.setSize(width, height);
+  };
+
+  #loop = (timestamp) => {
+    const elapsed = timestamp - this.#lastFrame;
+    this.#lastFrame = timestamp;
+    if (this.#governor.measure(elapsed)) this.#resize();
+    this.#update(clamp(elapsed / 1000, 0, 0.05), (timestamp - this.#startedAt) / 1000);
+    this.renderer.render(this.scene, this.view.camera);
+    this.#frameRequest = requestAnimationFrame(this.#loop);
+  };
+
+  #update(dt, now) {
+    this.#time.value = this.reducedMotion ? 0 : now;
+
+    const { steer } = this.input;
+    if (steer && !this.wasSteering) this.#leave();
+    this.wasSteering = Boolean(steer);
+
+    this.walker.update(dt, steer);
+    this.guide.update(dt, now, this.walker.speed);
+    this.view.update(dt, this.guide, this.walker.speed > 0);
+    for (const { piece } of this.#pieces.values()) piece?.update?.(now);
+
+    // Shadows are drawn in a small area that moves with him
+    this.sun.target.position.copy(this.guide.position);
+    this.sun.position.copy(this.guide.position).add(SUN);
+  }
+}

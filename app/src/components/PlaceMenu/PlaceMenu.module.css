@@ -1,0 +1,20 @@
+.menu {
+  position: fixed;
+  inset: clamp(14px, 3vh, 30px) 12px auto;
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 1.2s, visibility 1.2s;
+}
+
+.visible {
+  opacity: 1;
+  visibility: visible;
+}
+
+.menu button {
+  pointer-events: auto;
+}

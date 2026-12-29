@@ -5,17 +5,17 @@ import styles from './LotusStage.module.css';
 import { useLotusScene } from './useLotusScene.js';
 import { ViewControls } from './ViewControls.jsx';
 
-export function LotusStage({ phase, step }) {
+export function LotusStage({ phase, step, away }) {
   const containerRef = useRef(null);
   const canvasRef = useRef(null);
-  const scene = useLotusScene({ canvasRef, containerRef, phase, step });
+  const scene = useLotusScene({ canvasRef, containerRef, phase, step, away });
 
   useEffect(() => {
-    if (phase === PHASE.PLAYING) canvasRef.current.focus({ preventScroll: true });
-  }, [phase]);
+    if (phase === PHASE.PLAYING && !away) canvasRef.current.focus({ preventScroll: true });
+  }, [phase, away]);
 
   return (
-    <div ref={containerRef} className={styles.stage} inert={phase === PHASE.WELCOME}>
+    <div ref={containerRef} className={styles.stage} inert={away || phase === PHASE.WELCOME}>
       <canvas ref={canvasRef} className={styles.canvas} tabIndex={0} role="img" aria-label={CANVAS_LABEL} />
       <ViewControls
         visible={phase !== PHASE.GATE}

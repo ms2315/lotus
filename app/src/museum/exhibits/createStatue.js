@@ -1,0 +1,70 @@
+import { CanvasTexture, CylinderGeometry, DoubleSide, Group, Mesh, MeshStandardMaterial, sRGBEncoding } from 'three';
+import { createReliefGeometry } from './createReliefGeometry.js';
+import { loadPicture } from './gallery.js';
+
+/** Keeps only a breath of the photo's light and dark, so the figure reads as pale marble. */
+function createMarbleTexture(photo) {
+  const { width, height } = photo;
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext('2d');
+  ctx.drawImage(photo, 0, 0);
+  const image = ctx.getImageData(0, 0, width, height);
+  const { data } = image;
+  for (let i = 0; i < data.length; i += 4) {
+    const light = (0.3 * data[i] + 0.59 * data[i + 1] + 0.11 * data[i + 2]) / 255;
+    const x = (i / 4) % width;
+    const y = Math.floor(i / 4 / width);
+    const vein = Math.abs(Math.sin(x * 0.011 + y * 0.017 + 2.2 * Math.sin(y * 0.009 + x * 0.004))) < 0.025 ? 0.03 : 0;
+    const tone = 0.7 + 0.3 * Math.pow(light, 0.55) - vein;
+    data[i] = 252 * tone;
+    data[i + 1] = 248 * tone;
+    data[i + 2] = 240 * tone;
+  }
+  ctx.putImageData(image, 0, 0);
+  const texture = new CanvasTexture(canvas);
+  texture.encoding = sRGBEncoding;
+  texture.anisotropy = 8;
+  return texture;
+}
+
+export function createPlinth(height, radius) {
+  const group = new Group();
+  const stone = new MeshStandardMaterial({ color: 0xf4efe6, roughness: 0.6 });
+  for (const [r, h, y] of [
+    [radius + 0.07, 0.09, 0.045],
+    [radius, height - 0.15, height / 2],
+    [radius + 0.05, 0.07, height - 0.035],
+  ]) {
+    const part = new Mesh(new CylinderGeometry(r, r, h, 48), stone);
+    part.position.y = y;
+    part.castShadow = part.receiveShadow = true;
+    group.add(part);
+  }
+  return group;
+}
+
+/** A marble figure on a plinth, carved from the depth of a photo. */
+export async function createStatue({ picture }) {
+  const [photo, relief] = await Promise.all([loadPicture(picture, 'photo'), loadPicture(picture, 'relief')]);
+  const plinthHeight = 0.62;
+
+  const figure = new Mesh(
+    createReliefGeometry(relief.image, { maxHeight: 2, maxWidth: 1.5, depth: 0.42 }),
+    new MeshStandardMaterial({
+      map: createMarbleTexture(photo.image),
+      alphaMap: relief,
+      alphaTest: 0.5,
+      roughness: 0.42,
+      side: DoubleSide,
+    }),
+  );
+  photo.dispose();
+  figure.position.y = plinthHeight;
+  figure.castShadow = true;
+
+  const group = new Group();
+  group.add(createPlinth(plinthHeight, 0.62), figure);
+  return { group };
+}

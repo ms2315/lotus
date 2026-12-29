@@ -1,0 +1,249 @@
+.diary {
+  /* Page size: two pages side by side, or one on narrow screens */
+  --page-height: min(72vh, 640px, 62vw);
+  --page-width: calc(var(--page-height) * 0.72);
+  --leather: #7b5236;
+  --leather-dark: #573722;
+  --paper: #f7efdf;
+  --ink-brown: #4a3525;
+
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  outline: 0;
+  color: var(--ink-brown);
+  background: radial-gradient(circle at 50% 42%, #fffdf8, #efe6d6 75%);
+  animation: enter 0.9s;
+  touch-action: pan-y;
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+  }
+}
+
+.bar {
+  position: absolute;
+  z-index: 1;
+  inset: 14px auto auto 14px;
+}
+
+.controls {
+  position: absolute;
+  inset: auto 12px clamp(14px, 3vh, 28px);
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+}
+
+.table {
+  position: absolute;
+  inset: 0 0 5vh;
+  display: grid;
+  place-items: center;
+  perspective: 1900px;
+}
+
+/* The book is as wide as one page; its left edge is the spine */
+.book {
+  position: relative;
+  width: var(--page-width);
+  height: var(--page-height);
+  transform: rotateX(24deg) rotateZ(-4deg);
+  transform-style: preserve-3d;
+  transition: transform 1.2s cubic-bezier(0.3, 0.1, 0.2, 1);
+}
+
+.open {
+  transform: translateX(50%) rotateX(14deg);
+}
+
+.backCover,
+.block {
+  position: absolute;
+  transform-style: preserve-3d;
+}
+
+.backCover {
+  inset: -1.6% -2.4% -1.6% 0;
+  border-radius: 3px 14px 14px 3px;
+  background: linear-gradient(90deg, var(--leather-dark), var(--leather) 9%, #83583b);
+  box-shadow: 0 40px 60px rgba(90, 62, 38, 0.38), 0 8px 16px rgba(90, 62, 38, 0.3);
+  transform: translateZ(-16px);
+}
+
+/* The unread pages, seen as a thick edge */
+.block {
+  inset: 0;
+  border-radius: 2px 8px 8px 2px;
+  background: #efe4cf;
+  box-shadow: 1px 1px 0 #d9c9ab, 2px 2px 0 #f3e9d6, 3px 3px 0 #d9c9ab, 4px 4px 0 #f3e9d6, 5px 5px 0 #d9c9ab,
+    6px 6px 0 #f3e9d6, 7px 7px 0 #cdbb9a;
+  transform: translateZ(-4px);
+}
+
+.leaf {
+  position: absolute;
+  inset: 0;
+  transform: translateZ(calc(var(--depth) * 1.6px));
+  transform-origin: left center;
+  transform-style: preserve-3d;
+  transition: transform 1.25s cubic-bezier(0.45, 0.05, 0.25, 1);
+}
+
+.turned {
+  transform: translateZ(calc(var(--depth) * 1.6px)) rotateY(-180deg);
+}
+
+.cover {
+  inset: -1.6% -2.4% -1.6% 0;
+}
+
+.side {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  backface-visibility: hidden;
+}
+
+.front {
+  border-radius: 2px 8px 8px 2px;
+  background: linear-gradient(90deg, rgba(120, 88, 55, 0.3), transparent 9%), var(--paper);
+  box-shadow: 0 0 10px rgba(90, 62, 38, 0.12);
+}
+
+.back {
+  display: grid;
+  place-items: center;
+  padding: 14%;
+  border-radius: 8px 2px 2px 8px;
+  background: linear-gradient(270deg, rgba(120, 88, 55, 0.3), transparent 9%), #f5ecdb;
+  transform: rotateY(180deg);
+}
+
+.cover .front {
+  border-radius: 3px 14px 14px 3px;
+  background: linear-gradient(90deg, var(--leather-dark), var(--leather) 7%, #8d6142 9%, var(--leather) 12%, #855a3c);
+}
+
+.cover .back {
+  border: solid var(--leather);
+  border-width: 9px 0 9px 12px;
+  border-radius: 14px 3px 3px 14px;
+}
+
+.coverButton {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 9% 9% 9% 14%;
+  border: 0;
+  background: none;
+  color: #ecd3a4;
+  font: inherit;
+  cursor: pointer;
+}
+
+.coverFrame {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  border: 1px solid rgba(236, 211, 164, 0.65);
+  border-radius: 8px;
+  outline: 1px solid rgba(236, 211, 164, 0.3);
+  outline-offset: -8px;
+  text-shadow: 0 1px 1px rgba(50, 28, 14, 0.7);
+}
+
+.coverTitle {
+  font: 400 calc(var(--page-width) * 0.125) / 1.2 var(--display);
+}
+
+.coverOwner {
+  margin-top: 0.5em;
+  font: 400 calc(var(--page-width) * 0.055) / 1.3 var(--display);
+}
+
+.page {
+  position: relative;
+  height: 100%;
+  padding: 10% 9% 14% 12%;
+  overflow-y: auto;
+  font-size: clamp(15px, calc(var(--page-width) * 0.046), 20px);
+  line-height: 1.7;
+}
+
+.page p {
+  margin: 0 0 1em;
+}
+
+.heading {
+  margin-bottom: 0.7em;
+  padding-bottom: 0.35em;
+  border-bottom: 1px solid #d8c4a2;
+  color: #6b452b;
+  font-size: calc(var(--page-width) * 0.085);
+}
+
+.index {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.index button {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 2px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: 400 1.15em var(--display);
+  text-align: left;
+  cursor: pointer;
+}
+
+.index button:hover {
+  color: #a5642f;
+}
+
+.dots {
+  flex: 1;
+  border-bottom: 2px dotted #cbb38c;
+}
+
+.number {
+  position: absolute;
+  right: 10%;
+  bottom: 5%;
+  color: #a08565;
+}
+
+.aside {
+  margin: 0;
+  color: #8a6a4c;
+  font: 400 calc(var(--page-width) * 0.062) / 1.45 var(--display);
+  text-align: center;
+}
+
+.diary :focus-visible {
+  outline-color: #a5642f;
+}
+
+/* One page fills a phone; read pages turn away to the left */
+@media (max-aspect-ratio: 1/1) {
+  .diary {
+    --page-width: min(84vw, 52vh);
+    --page-height: calc(var(--page-width) * 1.42);
+  }
+
+  .open {
+    transform: rotateX(6deg);
+  }
+}

@@ -9,7 +9,7 @@ const sceneModule = import('../../scene/LotusScene.js');
 const nextPaint = () => new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve)));
 
 /** Ties the life of the WebGL scene to the component. Null until ready, or without WebGL. */
-export function useLotusScene({ canvasRef, containerRef, phase, step }) {
+export function useLotusScene({ canvasRef, containerRef, phase, step, away }) {
   const [scene, setScene] = useState(null);
 
   useEffect(() => {
@@ -42,6 +42,9 @@ export function useLotusScene({ canvasRef, containerRef, phase, step }) {
   useEffect(() => {
     if (blooming) scene?.bloom();
   }, [scene, blooming]);
+
+  // Only one place is drawn at a time
+  useEffect(() => scene?.setPaused(away), [scene, away]);
 
   return scene;
 }

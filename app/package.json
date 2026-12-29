@@ -8,8 +8,10 @@
   },
   "scripts": {
     "dev": "vite",
+    "dev:private": "GALLERY=private vite",
     "clean": "node -e \"fs.rmSync('../assets',{recursive:true,force:true})\"",
     "build": "npm run clean && vite build",
+    "build:private": "npm run clean && GALLERY=private vite build",
     "preview": "vite preview"
   },
   "dependencies": {
