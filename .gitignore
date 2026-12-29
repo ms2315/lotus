@@ -2,5 +2,7 @@ node_modules/
 *.log
 .DS_Store
 
-# Real photos. Pushing them would make them public.
+# The real pictures and the key to their encrypted copies. Pushing either makes them public.
 app/gallery/private/
+app/gallery/private.key
+__pycache__/

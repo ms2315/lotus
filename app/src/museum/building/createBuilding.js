@@ -14,7 +14,7 @@ import { DOOR_HEIGHT, DOORWAYS, HALF_LENGTH, HALF_WIDTH, HALL, HEIGHT, WALLS } f
 import { createFloorTexture, createSpotTexture, createTextTexture } from '../textures.js';
 
 /** Each room keeps the off-white walls and gets its own quiet colour underfoot. */
-const RUGS = { photographs: 0xe9d9c4, sketches: 0xdedad2, statues: 0xd9e0d8, holograms: 0xd8dfee };
+const RUGS = { portraits: 0xe9d9c4, sketches: 0xdedad2, statues: 0xd9e0d8, holograms: 0xd8dfee };
 
 function createShell(wallMaterial, trimMaterial) {
   const walls = new Group();
@@ -97,12 +97,9 @@ function createSigns() {
   const group = new Group();
 
   const title = createSign(
-    [
-      { text: MUSEUM.title, y: 0.42, size: 170 },
-      { text: 'Ankita ji', y: 0.82, size: 64 },
-    ],
+    [{ text: MUSEUM.title, y: 0.5, size: 170 }],
     5.2,
-    1.7,
+    1.1,
     '#8a6a4c',
   );
   title.position.set(0, 3.1, -HALF_LENGTH + 0.17);

@@ -7,11 +7,11 @@ const MAX_HEIGHT = 2.1;
 const CENTRE_Y = 1.75;
 
 const STYLES = {
-  photo: { frame: 0xcdb083, rail: 0.07, mount: 0.16 },
+  art: { frame: 0xcdb083, rail: 0.07, mount: 0.16 },
   sketch: { frame: 0xe9e2d6, rail: 0.045, mount: 0.1 },
 };
 
-/** A photograph or a pencil sketch, framed and lit from above. */
+/** A designed portrait or a pencil sketch, framed and lit from above. */
 export async function createFramedPicture({ picture }, kind) {
   const texture = await loadPicture(picture, kind);
   const { frame, rail, mount } = STYLES[kind];

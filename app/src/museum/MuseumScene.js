@@ -35,6 +35,7 @@ export class MuseumScene {
   #frameRequest = 0;
   #governor = new QualityGovernor();
   #disposed = false;
+  #wantedRoom = null;
   #pieces = new Map(); // id -> { exhibit, place, target, piece }
 
   /** `onArrive(id)` is called at a piece, `onLeave()` when he walks on. */
@@ -75,9 +76,10 @@ export class MuseumScene {
 
   // ---- Called by the page ----
 
-  /** Walks to a piece and presents it. */
+  /** Walks to a piece and presents it. Its room is loaded next. */
   visit(id) {
     const entry = this.#pieces.get(id);
+    this.#wantedRoom = entry.exhibit.room;
     this.#leave();
     this.walker.goTo(entry.stand, () => this.#present(entry));
   }
@@ -135,9 +137,9 @@ export class MuseumScene {
         facing,
         target,
         piece: null,
-        stand: at(isLotus ? 2 : 1.35, isLotus ? 1.5 : 1.5, 0),
-        eye: at(isLotus ? 5.6 : 4.8, 0.2, 1.65),
-        look: at(0, 0.2, isLotus ? 1.35 : 1.3),
+        stand: at(isLotus ? 1.5 : 1.35, isLotus ? 1.95 : 1.5, 0),
+        eye: at(isLotus ? 5.4 : 4.8, 0.2, isLotus ? 1.9 : 1.65),
+        look: at(0, 0.2, isLotus ? 0.95 : 1.3),
       };
       this.#pieces.set(exhibit.id, entry);
     }
@@ -147,7 +149,10 @@ export class MuseumScene {
   /** One after the other, with a pause between them, so that walking stays smooth. */
   async #loadPieces() {
     const context = { time: this.#time, reducedMotion: this.reducedMotion };
-    for (const entry of this.#pieces.values()) {
+    const waiting = [...this.#pieces.values()];
+    while (waiting.length) {
+      const next = waiting.findIndex(({ exhibit }) => exhibit.room === this.#wantedRoom);
+      const [entry] = waiting.splice(Math.max(0, next), 1);
       const { exhibit, target, facing } = entry;
       try {
         const piece = await createExhibit(exhibit, context);

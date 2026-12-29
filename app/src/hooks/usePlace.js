@@ -1,9 +1,17 @@
 import { useCallback, useState } from 'react';
 
-export const PLACE = { POND: 'pond', MUSEUM: 'museum', DIARY: 'diary' };
+export const PLACE = { PATHS: 'paths', POND: 'pond', MUSEUM: 'museum', DIARY: 'diary' };
 
-/** Where the visitor is once the pond has opened. */
+/** Where the visitor is. `visited` remembers every place opened so far. */
 export function usePlace() {
-  const [place, setPlace] = useState(PLACE.POND);
-  return { place, goTo: setPlace, goHome: useCallback(() => setPlace(PLACE.POND), []) };
+  const [place, setPlace] = useState(PLACE.PATHS);
+  const [visited, setVisited] = useState(() => new Set());
+
+  const goTo = useCallback((next) => {
+    setPlace(next);
+    setVisited((before) => new Set(before).add(next));
+  }, []);
+  const goBack = useCallback(() => setPlace(PLACE.PATHS), []);
+
+  return { place, visited, goTo, goBack };
 }

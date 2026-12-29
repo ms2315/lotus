@@ -3,7 +3,7 @@
 //
 //   statues     |      | holograms
 //   ------------  hall  ------------
-//   photographs |      | sketches
+//   portraits |      | sketches
 //                entrance
 
 export const HEIGHT = 4.6;
@@ -34,7 +34,7 @@ export const WALLS = [
 
 /** The four doorways between the hall and the rooms. */
 export const DOORWAYS = [
-  { room: 'photographs', x: -HALL, z: DOOR_Z },
+  { room: 'portraits', x: -HALL, z: DOOR_Z },
   { room: 'sketches', x: HALL, z: DOOR_Z },
   { room: 'statues', x: -HALL, z: -DOOR_Z },
   { room: 'holograms', x: HALL, z: -DOOR_Z },
@@ -42,7 +42,7 @@ export const DOORWAYS = [
 
 export const roomAt = (x, z) => {
   if (Math.abs(x) <= HALL) return 'hall';
-  if (x < 0) return z > 0 ? 'photographs' : 'statues';
+  if (x < 0) return z > 0 ? 'portraits' : 'statues';
   return z > 0 ? 'sketches' : 'holograms';
 };
 
@@ -65,7 +65,7 @@ const mirrored = (places) => places.map(({ x, z, facing }) => ({ x: -x, z, facin
 
 export const PLACES = {
   hall: [{ x: 0, z: -8.4, facing: 0 }],
-  photographs: onWalls,
+  portraits: onWalls,
   sketches: mirrored(onWalls),
   statues: standing,
   holograms: mirrored(standing),
@@ -73,7 +73,7 @@ export const PLACES = {
 
 /** Round things on the floor that nobody can walk through. */
 export const OBSTACLES = [
-  { x: 0, z: -8.4, radius: 1.5 },
+  { x: 0, z: -8.4, radius: 1.75 },
   ...[...PLACES.statues, ...PLACES.holograms].map(({ x, z }) => ({ x, z, radius: 0.95 })),
 ];
 

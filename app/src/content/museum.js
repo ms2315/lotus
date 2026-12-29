@@ -10,12 +10,12 @@ export const MUSEUM = {
 /** What the guide says at the entrance. */
 export const WELCOME = [
   'Welcome. I have been waiting to show you this place.',
-  'Every wall here belongs to one person, Ankita ji.',
-  'There are photographs, sketches, statues and holograms. Walk with me, or go wherever you like.',
+  'Every wall here belongs to one person.',
+  'There are portraits, sketches, statues and holograms. Walk with me, or go wherever you like.',
 ];
 
 export const ROOMS = [
-  { id: 'photographs', name: 'Photographs' },
+  { id: 'portraits', name: 'Portraits' },
   { id: 'sketches', name: 'Sketches' },
   { id: 'statues', name: 'Statues' },
   { id: 'holograms', name: 'Holograms' },
@@ -23,17 +23,17 @@ export const ROOMS = [
 
 /** In the order of the guided walk. Rooms fill their places in this order too. */
 export const EXHIBITS = [
-  { id: 'lotus', room: 'hall', title: 'The White Lotus', text: 'The flower from the pond, resting in marble. This is where it all begins.' },
+  { id: 'lotus', room: 'hall', title: 'The White Lotus', text: 'The flower from the pond, carved in white marble on dark stone. This is where it all begins.' },
 
-  { id: 'photo-1', room: 'photographs', picture: 1, title: 'Evening Light', text: 'Some places are remembered for their towers. This one is remembered for her.' },
-  { id: 'photo-2', room: 'photographs', picture: 2, title: 'Easy Smile', text: 'No reason needed. The room simply got brighter.' },
-  { id: 'photo-3', room: 'photographs', picture: 5, title: 'Gold on Grey', text: 'The frame behind her tried its best to be the beautiful part.' },
-  { id: 'photo-4', room: 'photographs', picture: 7, title: 'An Ordinary Day', text: 'The ordinary days are the ones worth keeping.' },
-  { id: 'photo-5', room: 'photographs', picture: 8, title: 'The Twirl', text: 'One second of a dress in motion, held here for good.' },
+  { id: 'portrait-1', room: 'portraits', picture: 5, title: 'Golden Halo', text: 'Some people do not need the light turned on.' },
+  { id: 'portrait-2', room: 'portraits', picture: 2, title: 'Three Arches', text: 'Every doorway looks better with her in it.' },
+  { id: 'portrait-3', room: 'portraits', picture: 8, title: 'In Bloom', text: 'The lotus opened. It had good company.' },
+  { id: 'portrait-4', room: 'portraits', picture: 7, title: 'The Medallion', text: 'An ordinary smile, framed like the treasure it is.' },
+  { id: 'portrait-5', room: 'portraits', picture: 1, title: 'Moonrise', text: 'The moon came up to see what everyone was looking at.' },
 
   { id: 'sketch-1', room: 'sketches', picture: 5, title: 'Study in Pencil', text: 'Drawn slowly, because there was no hurry to look away.' },
   { id: 'sketch-2', room: 'sketches', picture: 3, title: 'Under the Hood', text: 'Cosy, unimpressed, and completely herself.' },
-  { id: 'sketch-3', room: 'sketches', picture: 1, title: 'By the Pillar', text: 'Old stone, new story.' },
+  { id: 'sketch-3', room: 'sketches', picture: 1, title: 'Looking Back', text: 'One glance over the shoulder, kept in pencil.' },
   { id: 'sketch-4', room: 'sketches', picture: 7, title: 'Half a Smile', text: 'The other half is saved for people she trusts.' },
   { id: 'sketch-5', room: 'sketches', picture: 6, title: 'Standing Tall', text: 'A few lines are enough when the subject is sure of herself.' },
 

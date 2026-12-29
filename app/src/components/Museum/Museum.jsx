@@ -40,7 +40,7 @@ export default function Museum({ onLeave }) {
 
       <header className={styles.bar}>
         <Button variant="light" onClick={onLeave}>
-          Back to the pond
+          Back to the paths
         </Button>
         <nav className={styles.rooms} aria-label="Rooms">
           {ROOMS.map(({ id, name }) => (

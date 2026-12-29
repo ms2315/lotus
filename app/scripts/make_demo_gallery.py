@@ -10,6 +10,7 @@ import cv2
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
+from design_portraits import DESIGNS, portrait
 from prepare_photos import relief, sketch
 
 W, H, S = 750, 1000, 2  # drawn at double size, then smoothed
@@ -25,6 +26,7 @@ PICTURES = [
     ('#e4eef0', '#b4d0d4', '#3a2b28', '#93a9bd', False),
     ('#f4efe4', '#d9cdb5', '#3d2c26', '#2f7f7b', True),
 ]
+DEMO_DESIGNS = ['moonrise', 'arches', 'halo', 'halo', 'halo', 'arches', 'medallion', 'bloom']
 SKIN = '#d9a583'
 
 
@@ -99,6 +101,7 @@ def main(target):
         name = f'{number:02d}'
         mask = mask.astype(np.float32)
         Image.fromarray(image).save(target / f'{name}-photo.webp', quality=82)
+        portrait(image, mask, DEMO_DESIGNS[number - 1]).save(target / f'{name}-art.webp', quality=84)
         Image.fromarray(sketch(image, mask)).save(target / f'{name}-sketch.webp', quality=72)
         Image.fromarray(relief(height.astype(np.float32), mask)).save(target / f'{name}-relief.png', optimize=True)
 

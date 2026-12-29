@@ -3,7 +3,6 @@
 
 export const DIARY = {
   title: 'Her Diary',
-  owner: 'Ankita ji',
   indexTitle: 'Index',
   indexAside: 'Some people are read slowly.',
 };

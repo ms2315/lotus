@@ -88,6 +88,7 @@ export class Guide {
   #cycle = 0;
   #gesture = 0;
   #gestureGoal = 0;
+  #hand = 0; // 0 is his right hand, 1 his left
   #materials = Object.fromEntries(
     Object.entries(COLORS).map(([name, color]) => [
       name,
@@ -113,9 +114,10 @@ export class Guide {
     this.#targetHeading = heading;
   }
 
-  /** Holds a hand out towards the piece he is talking about. */
-  present(on) {
+  /** Holds a hand out towards what he is talking about. */
+  present(on, hand = 0) {
     this.#gestureGoal = on ? 1 : 0;
+    if (on) this.#hand = hand;
   }
 
   /** `speed` in metres per second. */
@@ -136,7 +138,7 @@ export class Guide {
     });
     this.arms.forEach(({ shoulder, elbow }, i) => {
       const swing = Math.sin(this.#cycle + i * Math.PI) * 0.45 * pace;
-      const raised = i === 0 ? this.#gesture : 0;
+      const raised = i === this.#hand ? this.#gesture : 0;
       const talk = Math.sin(now * 1.7) * 0.06 * raised;
       shoulder.rotation.x = swing * (1 - raised) - 0.62 * raised + talk;
       shoulder.rotation.z = (i === 0 ? -1 : 1) * (0.09 + 0.5 * raised);

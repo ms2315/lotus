@@ -9,10 +9,7 @@ Built with React, three.js and Vite. Live at https://ms2315.github.io/lotus/
 cd app
 npm install
 npm run dev      # local server with live reload
-npm run build    # writes ../index.html and ../assets, with the demo pictures
-
-npm run dev:private    # the same with the real photos, on this computer only
-npm run build:private  # a build that contains the real photos
+npm run build    # writes ../index.html and ../assets
 ```
 
 ## Deploy
@@ -23,16 +20,20 @@ root by hand: they are build output, and the next build overwrites them.
 
 ## Pictures
 
-The museum uses one of two sets in `app/gallery/`:
+This repository and the site are public, so the real pictures are published encrypted.
+`app/gallery/` holds:
 
-- `demo/`: drawings, used by default
-- `private/`: the real photos, ignored by git
+- `demo/`: faceless drawings, shown to everyone
+- `locked/`: the real artworks, encrypted with AES-GCM
+- `private/` and `private.key`: the originals of `locked/` and their key, both ignored by git
 
-This repository and the site are public. The password only hides the page: every file in a
-build can be downloaded without it. Pushing a `build:private` build publishes the photos.
+The site shows the real artworks when it is opened with the private link,
+`https://ms2315.github.io/lotus/#key=` followed by the contents of `private.key`. The browser
+remembers the key. Keep a copy of `private.key`: without it the link cannot be made again.
 
-`app/scripts/prepare_photos.py` makes the photo, pencil and depth versions on your own
-computer. `app/scripts/make_demo_gallery.py` draws the demo set.
+To change pictures, run `app/scripts/prepare_photos.py` (it works on this computer only; see
+the notes at its top), then `npm run lock-gallery` and `npm run build`. The portrait designs
+are in `app/scripts/design_portraits.py`, the demo drawings in `make_demo_gallery.py`.
 
 ## Structure
 
@@ -41,14 +42,15 @@ index.html, assets/     build output that GitHub Pages serves
 app/
   index.html            page shell, fonts, metadata
   src/
-    App.jsx             puts the three layers together
-    content/            all wording: messages, petal phrases, museum, diary
-    hooks/              useExperience (gate > blooming > welcome > playing), useFadeSwap
+    App.jsx             chooses the place: paths, pond, museum or diary
+    content/            all wording: messages, petal phrases, landing, museum, diary
+    hooks/              useExperience (the pond's phases), usePlace, useFadeSwap
     components/
+      Landing/          first page: the guide's welcome and the three paths
+      Pond/             puts the lotus, its gate and its welcome together
       Gate/             opening messages and password
       LotusStage/       canvas, view buttons, bridge to the 3D scene
       WelcomeDialog/    greeting and introduction
-      PlaceMenu/        the way to the museum and the diary
       Museum/           captions, room buttons, bridge to the 3D museum
       Diary/            the 3D book, made with CSS
       Button/, FontPreloader/
@@ -61,6 +63,7 @@ app/
       effects/          glow
       textures/         petal writing, leaf veins
       shaders/          GLSL
+    landing/            the 3D paths, independent of React
     museum/             the 3D museum, independent of React
       MuseumScene.js    renderer, frame loop, public methods
       plan.js           walls, doors and places for pieces

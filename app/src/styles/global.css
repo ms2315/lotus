@@ -23,7 +23,7 @@ body {
   margin: 0;
   overflow: hidden;
   overscroll-behavior: none;
-  background: #04131b;
+  background: #f6f1e8;
   color: var(--ink);
   font: 16px/1.55 var(--text);
 }

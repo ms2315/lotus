@@ -8,10 +8,9 @@
   },
   "scripts": {
     "dev": "vite",
-    "dev:private": "GALLERY=private vite",
     "clean": "node -e \"fs.rmSync('../assets',{recursive:true,force:true})\"",
     "build": "npm run clean && vite build",
-    "build:private": "npm run clean && GALLERY=private vite build",
+    "lock-gallery": "node scripts/lock_gallery.mjs",
     "preview": "vite preview"
   },
   "dependencies": {

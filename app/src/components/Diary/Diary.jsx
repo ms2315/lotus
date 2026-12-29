@@ -67,7 +67,7 @@ export default function Diary({ onLeave }) {
     >
       <div className={styles.bar}>
         <Button variant="light" onClick={onLeave}>
-          Back to the pond
+          Back to the paths
         </Button>
       </div>
 

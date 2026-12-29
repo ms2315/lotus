@@ -1,4 +1,4 @@
-"""Turns photos into museum pieces: photo, pencil sketch, and a depth map with cutout.
+"""Turns photos into museum pieces: portrait design, pencil sketch, and a relief.
 
 Runs entirely on this computer; nothing is uploaded.
 
@@ -8,9 +8,13 @@ Runs entirely on this computer; nothing is uploaded.
 MODEL_DIR holds depth.onnx (Depth Anything V2 small) and seg.onnx (IS-Net general use).
 Files are numbered 01, 02 ... in the order of the photo names.
 
-  NN-photo.webp   the picture
+  NN-photo.webp   the picture, used to shade statues and holograms
+  NN-art.webp     a designed portrait
   NN-sketch.webp  the same picture in pencil
   NN-relief.png   red: height of the figure, green: its cutout
+
+PHOTO_DIR/edits.json can hold, per file name: crop, erase, hide, design (see design_portraits.py),
+and keepBackground for the sketch.
 """
 import json
 import sys
@@ -19,6 +23,8 @@ from pathlib import Path
 import cv2
 import numpy as np
 from PIL import Image, ImageOps
+
+from design_portraits import DESIGNS, portrait
 
 MAX_SIDE = 1000
 RELIEF_SIDE = 512
@@ -79,18 +85,34 @@ def relief(d, mask):
     return (cv2.resize(out, None, fx=scale, fy=scale, interpolation=cv2.INTER_AREA) * 255).astype(np.uint8)
 
 
-def sketch(image, mask):
+def sketch(image, mask, keep_background=False):
     grey = cv2.createCLAHE(2.0, (8, 8)).apply(cv2.cvtColor(image, cv2.COLOR_RGB2GRAY))
     grey = cv2.bilateralFilter(grey, 7, 40, 7)
     fine, broad = (cv2.divide(grey, 255 - cv2.GaussianBlur(255 - grey, (0, 0), s), scale=256) for s in (4, 14))
     lines = (fine.astype(np.float32) * broad / 255) / 255
-    # The surroundings are only hinted at
-    strength = 0.25 + 0.75 * cv2.GaussianBlur(mask, (0, 0), 6)
+    # Only the figure is drawn, in front of a loose pencil circle
+    strength = np.ones_like(lines) if keep_background else cv2.GaussianBlur(mask.astype(np.float32), (0, 0), 3)
     grain = np.random.default_rng(1).normal(0, 0.03, lines.shape)
-    tone = 1 - (1 - np.clip(lines, 0, 1) ** 1.6) * strength + grain * (lines < 0.97)
+    tone = 1 - (1 - np.clip(lines, 0, 1) ** 1.6) * strength + grain * (lines < 0.97) * strength
+    if not keep_background:
+        tone = tone - 0.45 * pencil_circle(mask.shape) * (1 - np.clip(mask * 1.4, 0, 1))
     paper, pencil = np.array([250, 246, 238.0]), np.array([62, 54, 50.0])
     t = np.clip(tone, 0, 1)[..., None]
     return (pencil + (paper - pencil) * t).astype(np.uint8)
+
+
+def pencil_circle(shape):
+    h, w = shape
+    marks = np.zeros((h, w), np.float32)
+    centre = (w / 2, h * 0.4)
+    for i in range(5):  # a few passes that do not quite meet
+        t = np.linspace(0, 2 * np.pi + 0.5, 240) + i
+        r = min(w, h) * (0.43 + 0.006 * np.sin(2 * t + i * 2) + 0.004 * i)
+        points = np.stack([centre[0] + r * np.cos(t), centre[1] + r * np.sin(t)], 1).astype(np.int32)
+        layer = np.zeros_like(marks)
+        cv2.polylines(layer, [points], False, 1.0, 1, cv2.LINE_AA)
+        marks += layer * 0.5
+    return np.clip(marks, 0, 1)
 
 
 def main(source, target, models):
@@ -102,16 +124,22 @@ def main(source, target, models):
     edits = json.loads(edits_file.read_text()) if edits_file.exists() else {}
     seg = ort.InferenceSession(str(models / 'seg.onnx'))
     deep = ort.InferenceSession(str(models / 'depth.onnx'))
+    designs = list(DESIGNS)
     photos = sorted(p for p in source.iterdir() if p.suffix.lower() in SUFFIXES)
     for number, path in enumerate(photos, 1):
         name = f'{number:02d}'
         if (target / f'{name}-relief.png').exists():
             continue  # delete a picture's files to make it again
-        image = load(path, edits.get(path.name, {}))
+        edit = edits.get(path.name, {})
+        image = load(path, edit)
         mask = cutout(seg, image)
+        if shape := edit.get('hide'):  # part of the cutout that is not the figure
+            points = np.array(shape) * image.shape[1::-1]
+            mask = cv2.fillPoly(mask.copy(), [points.astype(np.int32)], 0)
         # Written from pixels, so no camera or location data is carried over
         Image.fromarray(image).save(target / f'{name}-photo.webp', quality=80)
-        Image.fromarray(sketch(image, mask)).save(target / f'{name}-sketch.webp', quality=72)
+        Image.fromarray(sketch(image, mask, edit.get('keepBackground', False))).save(target / f'{name}-sketch.webp', quality=72)
+        portrait(image, mask, edit.get('design', designs[(number - 1) % 5])).save(target / f'{name}-art.webp', quality=84)
         Image.fromarray(relief(depth(deep, image), mask)).save(target / f'{name}-relief.png', optimize=True)
         print(name, path.name, image.shape[1::-1], f'figure {mask.mean():.0%}')
 
