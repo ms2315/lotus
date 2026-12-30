@@ -35,10 +35,11 @@ app/
   index.html            page shell, fonts, metadata
   src/
     App.jsx             chooses the place: paths, pond, museum or diary
-    content/            all wording: messages, petal phrases, landing, museum, diary
+    content/            all wording: messages, petal phrases, landing, museum, diary, riddles
     hooks/              useExperience (the pond's phases), usePlace, useFadeSwap
     components/
       Landing/          first page: the guide's welcome and the three paths
+      Riddle/           the question before the museum and the diary
       Pond/             puts the lotus, its gate and its welcome together
       Gate/             opening messages and password
       LotusStage/       canvas, view buttons, bridge to the 3D scene
