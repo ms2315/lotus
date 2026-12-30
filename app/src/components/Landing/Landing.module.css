@@ -65,7 +65,7 @@
 .choices {
   position: absolute;
   left: 50%;
-  bottom: clamp(12px, 3vh, 30px);
+  bottom: calc(clamp(12px, 3vh, 30px) + var(--host-badge));
   text-align: center;
   transform: translateX(-50%);
 }

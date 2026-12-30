@@ -48,7 +48,7 @@
 .card {
   position: absolute;
   left: 50%;
-  bottom: clamp(12px, 3vh, 28px);
+  bottom: calc(clamp(12px, 3vh, 28px) + var(--host-badge));
   width: min(560px, calc(100% - 24px));
   composes: sheet conjured from '../../styles/parchment.module.css';
   padding: 18px 26px 20px;

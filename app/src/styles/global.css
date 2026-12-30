@@ -1,5 +1,6 @@
 :root {
   color-scheme: dark;
+  --host-badge: 0px;
   --ink: #fbf0d4;
   --soft: #d9c9a4;
   --gold: #f2c765;
@@ -13,6 +14,13 @@
     "Noto Serif Tibetan", system-ui, sans-serif;
   --text: "Cinzel", "IM Fell English", Georgia, serif;
   --wand: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Cpath d='M5 5 27 27' stroke='%23fff3cf' stroke-width='5' stroke-linecap='round'/%3E%3Cpath d='M5 5 27 27' stroke='%236b3d20' stroke-width='3' stroke-linecap='round'/%3E%3Cpath d='M20 20 27 27' stroke='%233b1f10' stroke-width='5' stroke-linecap='round'/%3E%3Cpath d='M4 0 5 3 8 4 5 5 4 8 3 5 0 4 3 3Z' fill='%23ffd35c'/%3E%3C/svg%3E") 4 4;
+}
+
+/* Netlify puts its badge in the bottom right corner; on phones the buttons move above it */
+@media (max-width: 900px) {
+  [data-host="netlify"] {
+    --host-badge: 48px;
+  }
 }
 
 * {

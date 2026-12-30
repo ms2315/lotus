@@ -36,7 +36,7 @@
 
 .controls {
   position: absolute;
-  inset: auto 12px clamp(14px, 3vh, 28px);
+  inset: auto 12px calc(clamp(14px, 3vh, 28px) + var(--host-badge));
   display: flex;
   gap: 10px;
   justify-content: center;
