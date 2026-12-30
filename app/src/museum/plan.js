@@ -71,10 +71,19 @@ export const PLACES = {
   holograms: mirrored(standing),
 };
 
+/** Suits of armour along the hall. */
+export const ARMOUR = [
+  { x: -(HALL - 0.55), z: 2.98, plume: 0x8a161c },
+  { x: HALL - 0.55, z: 2.98, plume: 0xd7a42c },
+  { x: -(HALL - 0.55), z: -2.98, plume: 0x17573a },
+  { x: HALL - 0.55, z: -2.98, plume: 0x1f3c7a },
+];
+
 /** Round things on the floor that nobody can walk through. */
 export const OBSTACLES = [
   { x: 0, z: -8.4, radius: 1.75 },
   ...[...PLACES.statues, ...PLACES.holograms].map(({ x, z }) => ({ x, z, radius: 0.95 })),
+  ...ARMOUR.map(({ x, z }) => ({ x, z, radius: 0.5 })),
 ];
 
 export const ENTRANCE = { x: 0, z: 7 };

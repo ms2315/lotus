@@ -18,6 +18,7 @@ import { createBroom } from '../../magic/createBroom.js';
 import { createLancet } from '../../magic/createCastle.js';
 import { HOUSES } from '../../magic/houses.js';
 import { DOOR_HEIGHT, DOORWAYS, HALF_LENGTH, HALF_WIDTH, HALL, HEIGHT, WALLS } from '../plan.js';
+import { blowInWind } from '../wind.js';
 import { createBannerTexture, createFloorTexture, createGlassTexture, createSpotTexture, createStoneTexture, createTextTexture } from '../textures.js';
 
 const SPRING = 4.3; // height at which the vaults begin
@@ -203,9 +204,13 @@ function createWindows(stone) {
   return group;
 }
 
-function createBanners() {
+function createBanners(time) {
   const group = new Group();
-  const cloths = Object.values(HOUSES).map((house) => new MeshLambertMaterial({ map: createBannerTexture(house), transparent: true, side: DoubleSide }));
+  const cloths = Object.values(HOUSES).map((house) =>
+    blowInWind(new MeshLambertMaterial({ map: createBannerTexture(house), transparent: true, side: DoubleSide }), time, {
+      loose: '1.7 * clamp(.5 - position.y / 2.7, 0., 1.)',
+    }),
+  );
   const geometry = new PlaneGeometry(1.15, 2.7, 10, 14);
   const { position } = geometry.attributes;
   for (let i = 0; i < position.count; i++) position.setZ(i, 0.05 * Math.sin(position.getX(i) * 9) * (0.3 - position.getY(i) * 0.4));
@@ -299,7 +304,7 @@ export function createBuilding(time) {
   flags.repeat.set(10, 8);
   const floor = new Mesh(new PlaneGeometry(HALF_WIDTH * 2, HALF_LENGTH * 2).rotateX(-Math.PI / 2), new MeshLambertMaterial({ map: flags }));
   floor.receiveShadow = true;
-  group.add(walls, trim, floor, createStonework(plain), createCeiling(time), createWindows(plain), createSigns(), createBanners(), createFurniture());
+  group.add(walls, trim, floor, createStonework(plain), createCeiling(time), createWindows(plain), createSigns(), createBanners(time), createFurniture());
 
   // Candlelight on the floor
   const pool = new MeshBasicMaterial({ map: createSpotTexture('255,190,110'), transparent: true, opacity: 0.2, depthWrite: false });

@@ -10,15 +10,21 @@ import {
   TorusGeometry,
 } from 'three';
 import { createReliefGeometry } from './createReliefGeometry.js';
+import { createSparks, findWandTip } from './createSparks.js';
+import { HOLDS_WAND } from './createStatue.js';
 import { loadPicture } from './gallery.js';
+import { createTurning } from './turnToVisitor.js';
+import { WIND } from '../wind.js';
 
 const vertexShader = `
+${WIND}
+attribute float loose;
 varying vec2 vUv;
 varying vec3 vPos, vNormal2;
 uniform float time;
 void main() {
   vUv = uv;
-  vec3 p = position;
+  vec3 p = blow(position, loose * 1.3, time);
   // A rare sideways tear, like a weak signal
   float tear = step(.985, sin(time * .7 + floor(p.y * 9.) * 1.7)) * .02;
   p.x += tear * sin(time * 60.);
@@ -57,8 +63,8 @@ void main() {
   gl_FragColor = vec4(tint, .2 * pow(1. - vUv.y, 1.6));
 }`;
 
-/** A figure made of light over a projector. It sways a little: turning further would narrow the face. */
-export async function createHologram({ picture, tint }, { time, reducedMotion }) {
+/** A figure made of light over a projector. It turns to the visitor, so the face is seen from the front. */
+export async function createHologram({ picture, tint }, { time, viewHeight, reducedMotion }) {
   const [photo, relief] = await Promise.all([loadPicture(picture, 'photo'), loadPicture(picture, 'relief')]);
   const maxHeight = 1.95;
   const color = new Color(tint);
@@ -105,12 +111,18 @@ export async function createHologram({ picture, tint }, { time, reducedMotion })
 
   const group = new Group();
   group.add(base, ring, figure, beam);
+  if (picture === HOLDS_WAND) {
+    const sparks = createSparks(tint, { time, viewHeight });
+    sparks.position.set(...findWandTip(figure.geometry));
+    figure.add(sparks);
+  }
+  const turn = createTurning(group, figure, { sway: 0.14, phase: picture });
 
   return {
     group,
-    update(now) {
+    update(now, camera) {
       if (reducedMotion) return;
-      figure.rotation.y = Math.sin(now * 0.6 + picture) * 0.2;
+      turn(now, camera);
       figure.position.y = 0.55 + Math.sin(now * 1.1 + picture) * 0.025;
     },
     dispose() {

@@ -1,6 +1,7 @@
-import { BoxGeometry, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry } from 'three';
+import { BoxGeometry, CanvasTexture, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry, sRGBEncoding, Vector3 } from 'three';
+import { clamp } from '../../lib/math.js';
+import { createLivingPicture } from '../../living/createLivingPicture.js';
 import { createSpotTexture } from '../textures.js';
-import { loadPicture } from './gallery.js';
 
 const MAX_WIDTH = 1.75;
 const MAX_HEIGHT = 2.1;
@@ -11,9 +12,15 @@ const STYLES = {
   sketch: { frame: 0x6a4529, rail: 0.045, mount: 0.1 },
 };
 
-/** A designed portrait or a pencil sketch, framed and lit from above. */
+const NEAR = 11; // metres from which a picture is seen moving
+
+/** A designed portrait or a pencil sketch, framed and lit from above. The scenery in it moves. */
 export async function createFramedPicture({ picture }, kind) {
-  const texture = await loadPicture(picture, kind);
+  const living = await createLivingPicture(picture, kind, matchMedia('(pointer:coarse)').matches ? 800 : 1000);
+  living.draw(0);
+  const texture = new CanvasTexture(living.canvas);
+  texture.encoding = sRGBEncoding;
+  texture.anisotropy = 8;
   const { frame, rail, mount } = STYLES[kind];
   const aspect = texture.image.width / texture.image.height;
   const height = Math.min(MAX_HEIGHT, MAX_WIDTH / aspect);
@@ -51,5 +58,23 @@ export async function createFramedPicture({ picture }, kind) {
   image.position.z = 0.056;
   hang.add(image);
 
-  return { group };
+  const visitor = new Vector3();
+  return {
+    group,
+    update(now) {
+      // Never hangs quite still
+      hang.rotation.z = 0.007 * Math.sin(now * 0.7 + picture * 1.9);
+    },
+    /** How much a new frame would be noticed from the camera: 0 for not at all. */
+    interest(camera) {
+      group.worldToLocal(visitor.copy(camera.position));
+      const distance = visitor.length();
+      return visitor.z > 0.3 && distance < NEAR ? 1 / distance : 0;
+    },
+    /** Paints the next frame, as seen by the visitor last measured. */
+    repaint(now) {
+      living.draw(now, clamp(visitor.x / Math.max(1, visitor.z), -1, 1));
+      texture.needsUpdate = true;
+    },
+  };
 }

@@ -1,10 +1,13 @@
 import { Group } from 'three';
+import { createArmour } from '../../magic/createArmour.js';
+import { createBook } from '../../magic/createBook.js';
 import { createBroom } from '../../magic/createBroom.js';
 import { createCandles } from '../../magic/createCandles.js';
 import { createOwl } from '../../magic/createOwl.js';
 import { createSnitch } from '../../magic/createSnitch.js';
+import { createStaircase } from '../../magic/createStaircase.js';
 import { flyRound } from '../../magic/fly.js';
-import { HALF_LENGTH, HALF_WIDTH, HALL } from '../plan.js';
+import { ARMOUR, HALF_LENGTH, HALF_WIDTH, HALL } from '../plan.js';
 
 const spread = (count, x, z, width, depth) =>
   Array.from({ length: count }, (_, i) => [
@@ -25,7 +28,18 @@ const FLIGHTS = [
   { make: () => ({ group: createBroom() }), size: 0.9, way: { y: 4.3, radiusX: 2.3, radiusZ: 8, turns: -0.075, phase: 2, bank: 0.6 } },
   { make: () => ({ group: createBroom() }), size: 0.9, way: { x: 9.6, y: 4, z: -6, radiusX: 3.4, radiusZ: 3.4, turns: 0.1, phase: 1, bank: 0.6 } },
   { make: () => ({ group: createBroom() }), size: 0.9, way: { x: -9.6, y: 4, z: 6, radiusX: 3.4, radiusZ: 3.4, turns: -0.1, phase: 4, bank: 0.6 } },
+  ...[0x25436f, 0x7c1f24, 0x2d5a3c, 0x8a6424].map((color, i) => ({
+    make: () => createBook({ color, phase: i * 2 }),
+    size: 1.1,
+    way: { x: i % 2 ? 9.6 : -9.6, y: 3.1 + i * 0.12, z: i < 2 ? 6 : -6, radiusX: 2.6, radiusZ: 2.4, turns: i % 2 ? 0.06 : -0.06, phase: i * 1.7, bank: 0.25 },
+  })),
   { make: createSnitch, size: 1, way: { y: 2.3, z: 3.5, radiusX: 2.4, radiusZ: 3, turns: 0.13, rise: 0.6 } },
+];
+
+/** Above the hall, between the arches: [z, phase] */
+const STAIRS = [
+  [-7.55, 0],
+  [7.55, 5],
 ];
 
 /** On the benches and book piles: [x, y, z, turn, feathers] */
@@ -64,15 +78,31 @@ export function createMagic({ time, viewHeight }) {
     return owl;
   });
 
+  const stairs = STAIRS.map(([z, phase]) => {
+    const staircase = createStaircase({ phase });
+    staircase.group.position.set(0, 5.5, z);
+    group.add(staircase.group);
+    return staircase;
+  });
+  const armour = ARMOUR.map(({ x, z, plume }, i) => {
+    const suit = createArmour({ plume, phase: i * 2 });
+    suit.group.position.set(x, 0, z);
+    suit.group.rotation.y = (-Math.sign(x) * Math.PI) / 2;
+    group.add(suit.group);
+    return suit;
+  });
+
   return {
     group,
-    update(now) {
+    update(now, camera) {
       candles.update();
       for (const { group: object, way, update } of flyers) {
         flyRound(object, now, way);
         update?.(now);
       }
       for (const owl of perched) owl.update(now);
+      for (const staircase of stairs) staircase.update(now);
+      for (const suit of armour) suit.update(now, camera);
     },
   };
 }

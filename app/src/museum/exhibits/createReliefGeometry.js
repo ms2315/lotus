@@ -58,7 +58,7 @@ function measureLean(pixels, width, height) {
 }
 
 /**
- * Raises a figure out of a relief picture (red: height, green: cutout).
+ * Raises a figure out of a relief picture (red: height, green: cutout, blue: clothes).
  * It stands on y = 0, fits into maxHeight by maxWidth, and is closed at the back.
  */
 export function createReliefGeometry(image, { maxHeight, maxWidth }) {
@@ -78,6 +78,7 @@ export function createReliefGeometry(image, { maxHeight, maxWidth }) {
 
   const positions = [];
   const uvs = [];
+  const loose = []; // how freely the cloth hangs, 0 to 1
   const indices = [];
   const centre = (box.left + box.right) / 2;
 
@@ -92,6 +93,8 @@ export function createReliefGeometry(image, { maxHeight, maxWidth }) {
         const z = side > 0 ? raised : Math.min(raised, 0.45);
         positions.push((u - centre) * aspect * scale, (box.bottom - v) * scale, z * side * DEPTH);
         uvs.push(u, 1 - v);
+        const down = Math.max(0, (v - box.top) / (box.bottom - box.top) - 0.3) / 0.7;
+        loose.push(sample(u, v, 2) * Math.min(1, down) ** 1.6);
       }
     }
     for (let j = 0; j < ROWS; j++) {
@@ -112,6 +115,7 @@ export function createReliefGeometry(image, { maxHeight, maxWidth }) {
   const geometry = new BufferGeometry();
   geometry.setAttribute('position', new Float32BufferAttribute(positions, 3));
   geometry.setAttribute('uv', new Float32BufferAttribute(uvs, 2));
+  geometry.setAttribute('loose', new Float32BufferAttribute(loose, 1));
   geometry.setIndex(indices);
   geometry.computeVertexNormals();
   return geometry;

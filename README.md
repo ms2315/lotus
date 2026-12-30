@@ -21,10 +21,14 @@ root by hand: they are build output, and the next build overwrites them.
 ## Pictures
 
 The pictures in `app/gallery/pictures/` are public, like the rest of this repository.
-Each is `NN-art`, `NN-sketch`, `NN-photo` or `NN-relief`; the last two make a statue or
-hologram. To add one, make it with `app/scripts/prepare_photos.py` (see the notes at its
-top), copy the files the site needs into that folder, and run `npm run build`. The portrait
-designs are in `app/scripts/design_portraits.py`. The wizard robes
+Each is `NN-figure` (cut out of a portrait), `NN-line` (cut out of a pencil sketch),
+`NN-photo` or `NN-relief`; the last two make a statue or hologram. To add one, make it with
+`app/scripts/prepare_photos.py` and `living_layers.py` (see the notes at their tops), copy the
+files the site needs into that folder, and run `npm run build`.
+
+Pictures move like the ones in the stories: `app/src/living/` draws the scenery behind and
+around the figure, live, in the museum and in the diary. The figure itself is never animated.
+The designs follow `app/scripts/design_portraits.py`. The wizard robes
 of the statues and holograms are drawn by `app/scripts/robe_figures.py`; faces and hair stay
 as they are in the photo. `app/gallery/private/` holds the working
 copies and is ignored by git.
@@ -60,6 +64,8 @@ app/
       effects/          glow
       textures/         petal writing, leaf veins
       shaders/          GLSL
+    living/             the moving scenery of portraits and sketches
+    magic/              owls, brooms, candles, armour, staircases, flying books
     landing/            the 3D paths, independent of React
     museum/             the 3D museum, independent of React
       MuseumScene.js    renderer, frame loop, public methods

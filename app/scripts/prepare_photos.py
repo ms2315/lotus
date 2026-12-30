@@ -85,7 +85,7 @@ def relief(d, mask):
     return (cv2.resize(out, None, fx=scale, fy=scale, interpolation=cv2.INTER_AREA) * 255).astype(np.uint8)
 
 
-def sketch(image, mask, keep_background=False):
+def sketch(image, mask, keep_background=False, circle=True):
     grey = cv2.createCLAHE(2.0, (8, 8)).apply(cv2.cvtColor(image, cv2.COLOR_RGB2GRAY))
     grey = cv2.bilateralFilter(grey, 7, 40, 7)
     fine, broad = (cv2.divide(grey, 255 - cv2.GaussianBlur(255 - grey, (0, 0), s), scale=256) for s in (4, 14))
@@ -94,7 +94,7 @@ def sketch(image, mask, keep_background=False):
     strength = np.ones_like(lines) if keep_background else cv2.GaussianBlur(mask.astype(np.float32), (0, 0), 3)
     grain = np.random.default_rng(1).normal(0, 0.03, lines.shape)
     tone = 1 - (1 - np.clip(lines, 0, 1) ** 1.6) * strength + grain * (lines < 0.97) * strength
-    if not keep_background:
+    if circle and not keep_background:
         tone = tone - 0.45 * pencil_circle(mask.shape) * (1 - np.clip(mask * 1.4, 0, 1))
     paper, pencil = np.array([250, 246, 238.0]), np.array([62, 54, 50.0])
     t = np.clip(tone, 0, 1)[..., None]

@@ -2,7 +2,9 @@ import {
   BoxGeometry,
   Color,
   DirectionalLight,
+  Frustum,
   HemisphereLight,
+  Matrix4,
   Mesh,
   MeshBasicMaterial,
   PCFSoftShadowMap,
@@ -26,6 +28,7 @@ import { ENTRANCE, PLACES } from './plan.js';
 import { toLinearColors } from './toLinearColors.js';
 
 const SUN = new Vector3(3, 7, 4);
+const PAINT_EVERY = 1 / 30; // seconds between two frames of one picture
 const INTRO_EYE = new Vector3(0.35, 1.55, ENTRANCE.z + 2.7);
 
 /** The museum. Like LotusScene it owns its renderer and frame loop and knows nothing about React. */
@@ -38,6 +41,7 @@ export class MuseumScene {
   #governor = new QualityGovernor();
   #disposed = false;
   #wantedRoom = null;
+  #sight = new Frustum();
   #pieces = new Map(); // id -> { exhibit, place, target, piece }
 
   /** `onArrive(id)` is called at a piece, `onLeave()` when he walks on. */
@@ -153,7 +157,7 @@ export class MuseumScene {
 
   /** One after the other, with a pause between them, so that walking stays smooth. */
   async #loadPieces() {
-    const context = { time: this.#time, reducedMotion: this.reducedMotion };
+    const context = { time: this.#time, viewHeight: this.#viewHeight, reducedMotion: this.reducedMotion };
     const waiting = [...this.#pieces.values()];
     while (waiting.length) {
       const next = waiting.findIndex(({ exhibit }) => exhibit.room === this.#wantedRoom);
@@ -232,6 +236,24 @@ export class MuseumScene {
     this.#frameRequest = requestAnimationFrame(this.#loop);
   };
 
+  /** Repaints one moving picture per frame: the one in sight that has waited longest, near ones first. */
+  #paintOne(now) {
+    const { camera } = this.view;
+    camera.updateMatrixWorld();
+    this.#sight.setFromProjectionMatrix(new Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+    let next = null;
+    let most = 0;
+    for (const entry of this.#pieces.values()) {
+      const waited = now - (entry.paintedAt ?? -1);
+      if (!entry.piece?.repaint || waited < PAINT_EVERY || !this.#sight.intersectsObject(entry.target)) continue;
+      const urgency = waited * entry.piece.interest(camera);
+      if (urgency > most) [next, most] = [entry, urgency];
+    }
+    if (!next) return;
+    next.piece.repaint(now);
+    next.paintedAt = now;
+  }
+
   #update(dt, now) {
     this.#time.value = this.reducedMotion ? 0 : now;
 
@@ -239,11 +261,12 @@ export class MuseumScene {
     if (steer && !this.wasSteering) this.#leave();
     this.wasSteering = Boolean(steer);
 
-    this.magic.update(this.#time.value);
+    this.magic.update(this.#time.value, this.view.camera);
     this.walker.update(dt, steer);
     this.guide.update(dt, now, this.walker.speed);
     this.view.update(dt, this.guide, this.walker.speed > 0);
-    for (const { piece } of this.#pieces.values()) piece?.update?.(now);
+    for (const { piece } of this.#pieces.values()) piece?.update?.(this.#time.value, this.view.camera);
+    if (!this.reducedMotion) this.#paintOne(now);
 
     // Shadows are drawn in a small area that moves with him
     this.sun.target.position.copy(this.guide.position);

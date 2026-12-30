@@ -1,6 +1,11 @@
 import { CanvasTexture, CylinderGeometry, DoubleSide, Group, Mesh, MeshStandardMaterial, sRGBEncoding } from 'three';
 import { createReliefGeometry } from './createReliefGeometry.js';
+import { createSparks, findWandTip } from './createSparks.js';
 import { loadPicture } from './gallery.js';
+import { blowInWind } from '../wind.js';
+import { createTurning } from './turnToVisitor.js';
+
+export const HOLDS_WAND = 8; // the picture with a wand in the hand
 
 /**
  * Keeps only a little of the photo's light and dark, so the figure reads as pale marble.
@@ -51,20 +56,24 @@ export function createPlinth(height, radius) {
   return group;
 }
 
-/** A marble figure on a plinth, carved from the depth of a photo. */
-export async function createStatue({ picture }) {
+/** A marble figure on a plinth, carved from the depth of a photo. Its robe moves, and it turns to visitors. */
+export async function createStatue({ picture }, { time, viewHeight, reducedMotion }) {
   const [photo, relief] = await Promise.all([loadPicture(picture, 'photo'), loadPicture(picture, 'relief')]);
   const plinthHeight = 0.62;
 
   const figure = new Mesh(
     createReliefGeometry(relief.image, { maxHeight: 2, maxWidth: 1.5 }),
-    new MeshStandardMaterial({
-      map: createMarbleTexture(photo.image, relief.image),
-      alphaMap: relief,
-      alphaTest: 0.5,
-      roughness: 0.42,
-      side: DoubleSide,
-    }),
+    blowInWind(
+      new MeshStandardMaterial({
+        map: createMarbleTexture(photo.image, relief.image),
+        alphaMap: relief,
+        alphaTest: 0.5,
+        roughness: 0.42,
+        side: DoubleSide,
+      }),
+      time,
+      { declare: 'attribute float loose;', loose: 'loose' },
+    ),
   );
   photo.dispose();
   figure.position.y = plinthHeight;
@@ -72,5 +81,11 @@ export async function createStatue({ picture }) {
 
   const group = new Group();
   group.add(createPlinth(plinthHeight, 0.62), figure);
-  return { group };
+  if (picture === HOLDS_WAND) {
+    const sparks = createSparks('#ffd27a', { time, viewHeight });
+    sparks.position.set(...findWandTip(figure.geometry));
+    figure.add(sparks);
+  }
+  const turn = createTurning(group, figure, { phase: picture });
+  return { group, update: (now, camera) => !reducedMotion && turn(now, camera) };
 }

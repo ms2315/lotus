@@ -162,10 +162,8 @@ def moonrise():
 DESIGNS = {'halo': halo, 'arches': arches, 'bloom': bloom, 'medallion': medallion, 'moonrise': moonrise}
 
 
-def portrait(photo, mask, design):
-    """`photo` is RGB, `mask` 0 to 1 at the same size. Returns the finished picture."""
-    background, place = DESIGNS[design]()
-    back = np.array(background.resize((W, H), Image.LANCZOS)).astype(np.float32) / 255
+def place_figure(photo, mask, place):
+    """The figure alone at its place in the design: RGB 0 to 1, and its cutout."""
     figure = even_light(photo, mask)
 
     # A slightly tighter, soft edge hides the old background
@@ -192,11 +190,19 @@ def portrait(photo, mask, design):
     if circle := place.get('circle'):
         gy, gx = np.mgrid[0:H, 0:W]
         alpha = alpha * np.clip((circle[2] - np.hypot(gx - circle[0], gy - circle[1])) + 0.5, 0, 1)
-    else:  # a soft shadow sets the figure off
+    return np.clip(figure, 0, 1), alpha
+
+
+def portrait(photo, mask, design):
+    """`photo` is RGB, `mask` 0 to 1 at the same size. Returns the finished picture."""
+    background, place = DESIGNS[design]()
+    back = np.array(background.resize((W, H), Image.LANCZOS)).astype(np.float32) / 255
+    figure, alpha = place_figure(photo, mask, place)
+    if not place.get('circle'):  # a soft shadow sets the figure off
         shadow = cv2.GaussianBlur(cv2.warpAffine(alpha, np.float32([[1, 0, 10], [0, 1, 14]]), (W, H)), (0, 0), 16)[..., None]
         back = back * (1 - 0.2 * shadow)
 
-    out = back * (1 - alpha[..., None]) + np.clip(figure, 0, 1) * alpha[..., None]
+    out = back * (1 - alpha[..., None]) + figure * alpha[..., None]
     grain = np.random.default_rng(3).normal(0, 0.008, (H, W, 1))
     out = Image.fromarray((np.clip(out + grain, 0, 1) * 255).astype(np.uint8))
     if circle := place.get('circle'):
