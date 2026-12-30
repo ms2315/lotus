@@ -12,7 +12,7 @@ export const STONE_TOP = TOP;
 export function createPaths({ settled }) {
   const group = new Group();
   const plaza = new Group();
-  const pale = new MeshStandardMaterial({ color: 0xf7f1e6, roughness: 0.8 });
+  const pale = new MeshStandardMaterial({ color: 0x9a94a0, roughness: 0.85 });
   for (const [radius, height, y] of [
     [START_RADIUS, 0.2, TOP - 0.1],
     [START_RADIUS + 0.16, 0.1, TOP - 0.11],
@@ -25,7 +25,7 @@ export function createPaths({ settled }) {
   group.add(plaza);
 
   const paths = Object.entries(DESTINATIONS).map(([place, destination], order) => {
-    const material = new MeshStandardMaterial({ color: 0xf7f1e6, roughness: 0.8, emissive: 0xffc861, emissiveIntensity: 0 });
+    const material = new MeshStandardMaterial({ color: 0x9a94a0, roughness: 0.85, emissive: 0xffc861, emissiveIntensity: 0 });
     const way = createWay(destination);
     const stones = Array.from({ length: STONES }, (_, i) => {
       const radius = 0.44 + 0.05 * Math.sin(i * 2.7 + order);
@@ -46,7 +46,7 @@ export function createPaths({ settled }) {
     update(dt, now, lit) {
       for (const path of paths) {
         path.light += ((path.place === lit ? 1 : 0) - path.light) * (1 - Math.exp(-dt * 4));
-        path.material.emissiveIntensity = path.light * (0.3 + 0.08 * Math.sin(now * 3));
+        path.material.emissiveIntensity = 0.05 + path.light * (0.55 + 0.08 * Math.sin(now * 3));
         path.stones.forEach((stone, i) => {
           const t = settled ? 1 : clamp((now - path.delay - i * 0.22) / RISE, 0, 1);
           const eased = 1 - (1 - t) ** 3;

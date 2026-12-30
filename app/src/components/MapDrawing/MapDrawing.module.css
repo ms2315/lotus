@@ -1,0 +1,46 @@
+.map {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.lines {
+  fill: none;
+  stroke: #7a441f;
+  stroke-width: 1.1;
+  opacity: 0.34;
+}
+
+.steps path {
+  fill: #4a1f0e;
+}
+
+.steps g {
+  opacity: 0;
+  animation: step 11s var(--at) infinite;
+}
+
+.name {
+  fill: #6e1512;
+  font: italic 13px var(--text);
+}
+
+@keyframes step {
+  2%,
+  30% {
+    opacity: 0.85;
+  }
+
+  44%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .steps g {
+    opacity: 0.6;
+  }
+}

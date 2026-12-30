@@ -1,57 +1,53 @@
 .button {
   min-height: 48px;
-  padding: 0 26px;
-  border: 1px solid #7fb0b6;
-  border-radius: 24px;
-  background: rgba(5, 30, 40, 0.78);
-  color: var(--ink);
-  font: 16px var(--text);
-  cursor: pointer;
+  padding: 0 24px;
+  border: 1px solid #d9ab52;
+  border-radius: 10px 4px 11px 5px / 5px 11px 4px 10px;
+  background: linear-gradient(rgba(52, 34, 58, 0.88), rgba(28, 19, 40, 0.92));
+  box-shadow: inset 0 0 0 3px rgba(20, 13, 28, 0.6), inset 0 0 0 4px rgba(217, 171, 82, 0.4);
+  color: #ffe9b4;
+  font: 400 19px/1.1 var(--display);
+  letter-spacing: 0.02em;
+  transition: box-shadow 0.25s, filter 0.25s;
 }
 
-/* For the light rooms */
+.button:hover:not(:disabled) {
+  box-shadow: inset 0 0 0 3px rgba(20, 13, 28, 0.6), inset 0 0 0 4px rgba(255, 214, 124, 0.8), 0 0 22px rgba(255, 199, 92, 0.65);
+}
+
+/* A strip of parchment */
 .light {
-  border-color: #cdb999;
-  background: rgba(255, 252, 246, 0.92);
-  color: #4d3b2c;
+  border-color: #8a5a2a;
+  background: linear-gradient(#f8e8bd, #e2c284);
+  box-shadow: inset 0 0 0 3px rgba(248, 232, 189, 0.7), inset 0 0 0 4px rgba(122, 72, 28, 0.45);
+  color: #46200e;
 }
 
-.light:hover {
-  border-color: #8a6a4c;
+.light:hover:not(:disabled) {
+  box-shadow: inset 0 0 0 3px rgba(248, 232, 189, 0.7), inset 0 0 0 4px rgba(122, 72, 28, 0.7), 0 0 22px rgba(255, 199, 92, 0.75);
 }
 
 .light[aria-current='true'] {
-  background: #7a5a3f;
-  color: #fffaf1;
+  border-color: #dcae42;
+  background: linear-gradient(#9c1f26, #6c1016);
+  box-shadow: inset 0 0 0 3px rgba(108, 16, 22, 0.8), inset 0 0 0 4px rgba(220, 174, 66, 0.7);
+  color: #ffe9b4;
 }
 
 .button:disabled {
-  opacity: 0.4;
-  cursor: default;
+  opacity: 0.5;
 }
 
-.quiet:hover {
-  border-color: var(--gold);
-}
-
+/* Sealing wax */
 .primary {
   min-width: 140px;
-  border: 0;
-  background: var(--gold);
-  color: #2a1c02;
-  font-weight: 600;
-}
-
-.primary:hover {
-  background: #ffe09a;
+  background: radial-gradient(circle at 35% 25%, #c5353a, #8a161c 60%, #64090f);
+  box-shadow: inset 0 0 0 3px rgba(100, 9, 15, 0.7), inset 0 0 0 4px rgba(242, 199, 101, 0.65), 0 4px 18px rgba(0, 0, 0, 0.35);
+  color: #fff0c8;
 }
 
 .round {
   width: 48px;
   padding: 0;
-  font-size: 22px;
-}
-
-.round:hover {
-  border-color: var(--gold);
+  font-size: 24px;
 }

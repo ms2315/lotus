@@ -3,6 +3,7 @@
   width: 100vw;
   height: 1px;
   overflow: hidden;
+  font-family: var(--noto);
   visibility: hidden;
   pointer-events: none;
 }

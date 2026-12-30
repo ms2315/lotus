@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { loadLettering } from '../../lib/fonts.js';
 import { prefersReducedMotion } from '../../lib/motion.js';
 
 const sceneModule = import('../../landing/LandingScene.js');
@@ -17,7 +18,7 @@ export function useLandingScene({ returning, onChoose }) {
   useEffect(() => {
     let cancelled = false;
     let created = null;
-    Promise.all([sceneModule, document.fonts.load('400 64px Marcellus').catch(() => {})])
+    Promise.all([sceneModule, loadLettering()])
       .then(([{ LandingScene }]) => {
         if (cancelled) return;
         created = new LandingScene({

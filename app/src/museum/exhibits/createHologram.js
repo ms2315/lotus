@@ -37,13 +37,16 @@ varying vec3 vPos, vNormal2;
 void main() {
   float cut = texture2D(relief, vUv).g;
   if (cut < .5) discard;
-  float light = dot(texture2D(photo, vUv).rgb, vec3(.3, .59, .11));
+  vec3 real = texture2D(photo, vUv).rgb;
+  float light = dot(real, vec3(.3, .59, .11));
   light = smoothstep(.02, .85, pow(light, .75));
   float lines = .78 + .22 * sin(vPos.y * 210. - time * 3.);
   float sweep = exp(-pow((fract(time * .13) * 1.4 - .2 - vPos.y / height) * 16., 2.));
   float rim = pow(1. - abs(normalize(vNormal2).z), 2.);
   // Dark parts take the tint and bright parts turn white, so it reads against pale walls
   vec3 color = mix(tint * .62, vec3(1.), light * .9) + tint * (rim * .35 + sweep * .5);
+  // The house colours of the robe and scarf shimmer through
+  color = mix(color, real * 1.5 + tint * .22 + rim * tint * .5 + sweep * .3, texture2D(relief, vUv).b * .72);
   gl_FragColor = vec4(color, (.7 + .2 * light + .2 * rim) * lines * smoothstep(0., .18, vPos.y));
 }`;
 
@@ -93,7 +96,7 @@ export async function createHologram({ picture, tint }, { time, reducedMotion })
   beam.position.y = 1.55;
   beam.renderOrder = 2;
 
-  const base = new Mesh(new CylinderGeometry(0.62, 0.72, 0.38, 48), new MeshStandardMaterial({ color: 0xfaf7f1, roughness: 0.35 }));
+  const base = new Mesh(new CylinderGeometry(0.62, 0.72, 0.38, 48), new MeshStandardMaterial({ color: 0x5d5058, roughness: 0.5 }));
   base.position.y = 0.19;
   base.castShadow = base.receiveShadow = true;
 

@@ -1,8 +1,7 @@
 .museum {
   position: fixed;
   inset: 0;
-  color: #4d3b2c;
-  background: #f3eee5;
+  background: #1d1722;
   animation: enter 0.9s;
 }
 
@@ -51,11 +50,8 @@
   left: 50%;
   bottom: clamp(12px, 3vh, 28px);
   width: min(560px, calc(100% - 24px));
-  padding: 16px 22px 18px;
-  border: 1px solid #e4d8c5;
-  border-radius: 22px;
-  background: rgba(255, 252, 246, 0.94);
-  box-shadow: 0 10px 40px rgba(110, 85, 60, 0.16);
+  composes: sheet conjured from '../../styles/parchment.module.css';
+  padding: 18px 26px 20px;
   text-align: center;
   transform: translateX(-50%);
 }
@@ -66,15 +62,17 @@
 
 .title {
   margin-bottom: 4px;
-  font-size: 26px;
+  composes: ink from '../../styles/parchment.module.css';
+  color: #7a1319;
+  font-size: 30px;
 }
 
 .card .speech {
-  font: 400 clamp(19px, 2.4vw, 23px) / 1.35 var(--display);
+  font: 400 clamp(21px, 2.6vw, 26px) / 1.3 var(--text);
 }
 
 .hint {
-  color: #7b6755;
+  color: #64401f;
 }
 
 .row {
@@ -89,7 +87,7 @@
   .bar button {
     min-height: 40px;
     padding: 0 13px;
-    font-size: 14px;
+    font-size: 16px;
   }
 
   .rooms {
@@ -98,8 +96,8 @@
   }
 
   .rooms button {
-    padding: 0 9px;
-    font-size: 13px;
+    padding: 0 8px;
+    font-size: 15px;
   }
 
   .card {

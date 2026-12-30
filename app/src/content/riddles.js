@@ -6,13 +6,13 @@ export const CHANCES = 10;
 
 export const RIDDLES = {
   museum: {
-    title: 'A riddle for the museum',
+    title: 'The castle door asks',
     question: 'Out of 10, what number do you choose?',
     answer: /^(9\s*(and|&|\+|-)?\s*3\s*\/\s*4|9[.,]750*|39\s*\/\s*4|nine and (three|3) quarters?)$/,
     hint: 'Hint: a train to a school of magic leaves from here, somewhere between 9 and 10.',
   },
   diary: {
-    title: 'A riddle for the diary',
+    title: 'The map asks',
     question: 'How much do I care for you, out of 10?',
     answer: /^(100\s*%?|(a |one )?hundred)$/,
     hint: 'Hint: you are 100% wrong.',

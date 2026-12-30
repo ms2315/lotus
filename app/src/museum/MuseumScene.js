@@ -16,6 +16,7 @@ import { clamp } from '../lib/math.js';
 import { disposeTree } from '../scene/disposeTree.js';
 import { QualityGovernor } from '../scene/quality.js';
 import { createBuilding } from './building/createBuilding.js';
+import { createMagic } from './building/createMagic.js';
 import { MuseumInput } from './controls/MuseumInput.js';
 import { VisitorCamera } from './controls/VisitorCamera.js';
 import { Walker } from './controls/Walker.js';
@@ -30,6 +31,7 @@ const INTRO_EYE = new Vector3(0.35, 1.55, ENTRANCE.z + 2.7);
 /** The museum. Like LotusScene it owns its renderer and frame loop and knows nothing about React. */
 export class MuseumScene {
   #time = { value: 0 };
+  #viewHeight = { value: 600 };
   #startedAt = performance.now();
   #lastFrame = performance.now();
   #frameRequest = 0;
@@ -48,10 +50,13 @@ export class MuseumScene {
     this.renderer.shadowMap.type = PCFSoftShadowMap;
 
     this.scene = new Scene();
-    this.scene.background = new Color(0xf3eee5).convertSRGBToLinear();
+    this.scene.background = new Color(0x2a2230).convertSRGBToLinear();
     this.#createLight();
-    this.building = createBuilding();
+    this.building = createBuilding(this.#time);
     this.scene.add(toLinearColors(this.building.group));
+
+    this.magic = createMagic({ time: this.#time, viewHeight: this.#viewHeight });
+    this.scene.add(toLinearColors(this.magic.group));
 
     this.guide = new Guide();
     this.guide.position.set(ENTRANCE.x, 0, ENTRANCE.z);
@@ -102,8 +107,8 @@ export class MuseumScene {
   // ---- Setting up ----
 
   #createLight() {
-    this.scene.add(new HemisphereLight(0xffffff, 0xe2d6c6, 0.94));
-    this.sun = new DirectionalLight(0xfff3df, 0.4);
+    this.scene.add(new HemisphereLight(0xffe6cc, 0x7a6470, 0.84));
+    this.sun = new DirectionalLight(0xffd9a0, 0.5);
     this.sun.castShadow = true;
     this.sun.shadow.mapSize.set(1024, 1024);
     this.sun.shadow.bias = -0.0006;
@@ -215,6 +220,7 @@ export class MuseumScene {
     this.renderer.setPixelRatio(this.#governor.pixelRatio);
     this.renderer.setSize(width, height, false);
     this.view.setSize(width, height);
+    this.#viewHeight.value = height * this.#governor.pixelRatio;
   };
 
   #loop = (timestamp) => {
@@ -233,6 +239,7 @@ export class MuseumScene {
     if (steer && !this.wasSteering) this.#leave();
     this.wasSteering = Boolean(steer);
 
+    this.magic.update(this.#time.value);
     this.walker.update(dt, steer);
     this.guide.update(dt, now, this.walker.speed);
     this.view.update(dt, this.guide, this.walker.speed > 0);

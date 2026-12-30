@@ -2,17 +2,15 @@
   /* Page size: two pages side by side, or one on narrow screens */
   --page-height: min(72vh, 640px, 62vw);
   --page-width: calc(var(--page-height) * 0.72);
-  --leather: #7b5236;
-  --leather-dark: #573722;
-  --paper: #f7efdf;
-  --ink-brown: #4a3525;
+  --paper: #efd9a6;
+  --ink-brown: #43220f;
 
   position: fixed;
   inset: 0;
   overflow: hidden;
   outline: 0;
   color: var(--ink-brown);
-  background: radial-gradient(circle at 50% 42%, #fffdf8, #efe6d6 75%);
+  background: radial-gradient(circle at 50% 44%, rgba(255, 176, 82, 0.34), transparent 52%), radial-gradient(circle at 50% 40%, #40304f, #15111d 80%);
   animation: enter 0.9s;
   touch-action: pan-y;
 }
@@ -74,9 +72,9 @@
 
 .backCover {
   inset: -1.6% -2.4% -1.6% 0;
-  border-radius: 3px 14px 14px 3px;
-  background: linear-gradient(90deg, var(--leather-dark), var(--leather) 9%, #83583b);
-  box-shadow: 0 40px 60px rgba(90, 62, 38, 0.38), 0 8px 16px rgba(90, 62, 38, 0.3);
+  border-radius: 4px 9px 6px 4px;
+  background: #b98a4c;
+  box-shadow: 0 40px 60px rgba(4, 2, 10, 0.6), 0 0 70px rgba(255, 180, 80, 0.32);
   transform: translateZ(-16px);
 }
 
@@ -84,9 +82,8 @@
 .block {
   inset: 0;
   border-radius: 2px 8px 8px 2px;
-  background: #efe4cf;
-  box-shadow: 1px 1px 0 #d9c9ab, 2px 2px 0 #f3e9d6, 3px 3px 0 #d9c9ab, 4px 4px 0 #f3e9d6, 5px 5px 0 #d9c9ab,
-    6px 6px 0 #f3e9d6, 7px 7px 0 #cdbb9a;
+  background: #e0c388;
+  box-shadow: 2px 2px 0 #a8793e, 4px 4px 0 #ecd49c, 6px 6px 0 #a8793e;
   transform: translateZ(-4px);
 }
 
@@ -114,42 +111,53 @@
   backface-visibility: hidden;
 }
 
+.vellum {
+  background-color: var(--paper);
+  background-image: linear-gradient(90deg, rgba(110, 62, 22, 0.4), transparent 7%, transparent 32.6%, rgba(110, 62, 22, 0.16) 33.2%, rgba(255, 248, 220, 0.4) 33.8%, transparent 35%, transparent 65.6%, rgba(110, 62, 22, 0.16) 66.2%, rgba(255, 248, 220, 0.4) 66.8%, transparent 68%, transparent 94%, rgba(110, 62, 22, 0.3)),
+    linear-gradient(transparent 49.4%, rgba(110, 62, 22, 0.16) 50%, rgba(255, 248, 220, 0.4) 50.5%, transparent 51.4%),
+    radial-gradient(ellipse at 22% 16%, rgba(255, 246, 214, 0.8), transparent 45%),
+    radial-gradient(ellipse at 80% 82%, rgba(158, 100, 42, 0.34), transparent 40%);
+  box-shadow: inset 0 0 40px rgba(120, 68, 22, 0.42), 0 0 10px rgba(40, 20, 8, 0.3);
+}
+
+.coverLine {
+  font: italic 400 calc(var(--page-width) * 0.056) / 1.3 var(--text);
+}
+
+.coverMark {
+  width: 24%;
+  color: #8a161c;
+}
+
+.coverMark svg {
+  display: block;
+  fill: #b98a3c;
+}
+
 .front {
-  border-radius: 2px 8px 8px 2px;
-  background: linear-gradient(90deg, rgba(120, 88, 55, 0.3), transparent 9%), var(--paper);
-  box-shadow: 0 0 10px rgba(90, 62, 38, 0.12);
+  composes: vellum;
+  border-radius: 2px 9px 5px 2px;
 }
 
 .back {
   display: grid;
   place-items: center;
+  composes: vellum;
   padding: 7% 6%;
-  border-radius: 8px 2px 2px 8px;
-  background: linear-gradient(270deg, rgba(120, 88, 55, 0.3), transparent 9%), #f5ecdb;
+  border-radius: 8px 2px 2px 6px;
   transform: rotateY(180deg);
-}
-
-.cover .front {
-  border-radius: 3px 14px 14px 3px;
-  background: linear-gradient(90deg, var(--leather-dark), var(--leather) 7%, #8d6142 9%, var(--leather) 12%, #855a3c);
-}
-
-.cover .back {
-  border: solid var(--leather);
-  border-width: 9px 0 9px 12px;
-  border-radius: 14px 3px 3px 14px;
 }
 
 .coverButton {
   display: block;
   width: 100%;
   height: 100%;
-  padding: 9% 9% 9% 14%;
+  position: relative;
+  padding: 21% 13%;
   border: 0;
   background: none;
-  color: #ecd3a4;
+  color: #4a1c0d;
   font: inherit;
-  cursor: pointer;
 }
 
 .coverFrame {
@@ -158,15 +166,19 @@
   align-items: center;
   justify-content: center;
   height: 100%;
-  border: 1px solid rgba(236, 211, 164, 0.65);
-  border-radius: 8px;
-  outline: 1px solid rgba(236, 211, 164, 0.3);
+  gap: 5%;
+  position: relative;
+  padding: 6%;
+  border: 2px solid #7a3b1a;
+  outline: 1px solid #7a3b1a;
   outline-offset: -8px;
-  text-shadow: 0 1px 1px rgba(50, 28, 14, 0.7);
+  background: rgba(246, 228, 184, 0.94);
+  text-align: center;
 }
 
 .coverTitle {
-  font: 400 calc(var(--page-width) * 0.125) / 1.2 var(--display);
+  color: #7a1319;
+  font: 700 calc(var(--page-width) * 0.115) / 1.15 var(--title);
 }
 
 .page {
@@ -174,8 +186,8 @@
   height: 100%;
   padding: 9% 9% 11% 12%;
   overflow-y: auto;
-  font-size: clamp(15px, calc(var(--page-width) * 0.046), 20px);
-  line-height: 1.6;
+  font-size: clamp(17px, calc(var(--page-width) * 0.052), 23px);
+  line-height: 1.42;
 }
 
 .page p {
@@ -185,16 +197,22 @@
 .page p:first-of-type::first-letter {
   float: left;
   padding-right: 0.08em;
-  color: #a5642f;
-  font: 400 3em / 0.86 var(--display);
+  color: #8a161c;
+  font: 700 2.7em / 0.92 var(--title);
 }
 
+/* The heading is a ribbon, as on old maps */
 .heading {
-  margin-bottom: 0.7em;
-  padding-bottom: 0.35em;
-  border-bottom: 1px solid #d8c4a2;
-  color: #6b452b;
-  font-size: calc(var(--page-width) * 0.085);
+  position: relative;
+  left: -4%;
+  width: fit-content;
+  max-width: 100%;
+  margin-bottom: 0.55em;
+  padding: 0.16em 0.9em 0.22em 0.5em;
+  background: linear-gradient(#f9ebc3, #e3c384);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 0.45em) 50%, 100% 100%, 0 100%);
+  color: #5a1710;
+  font-size: calc(var(--page-width) * 0.095);
 }
 
 .index {
@@ -213,25 +231,25 @@
   border: 0;
   background: none;
   color: inherit;
-  font: 400 1.15em var(--display);
+  font: 400 1.2em var(--display);
   text-align: left;
   cursor: pointer;
 }
 
 .index button:hover {
-  color: #a5642f;
+  color: #8a161c;
 }
 
 .dots {
   flex: 1;
-  border-bottom: 2px dotted #cbb38c;
+  border-bottom: 2px dotted #9b6a38;
 }
 
 .number {
   position: absolute;
   right: 10%;
   bottom: 5%;
-  color: #a08565;
+  color: #7d5227;
 }
 
 .photo {
@@ -239,7 +257,7 @@
   width: 88%;
   margin: 0;
   padding: 3.4% 3.4% 0;
-  background: #fffdf8;
+  background: #f9edcd;
   box-shadow: 0 1px 2px rgba(90, 62, 38, 0.3), 0 10px 22px rgba(90, 62, 38, 0.2);
   transform: rotate(var(--tilt));
 }
@@ -276,8 +294,8 @@
 
 .photo figcaption {
   padding: 4% 2% 5%;
-  color: #6b4a30;
-  font: 500 calc(var(--page-width) * 0.068) / 1.15 Caveat, cursive;
+  color: #54240f;
+  font: italic 400 calc(var(--page-width) * 0.062) / 1.15 var(--text);
   text-align: center;
 }
 
@@ -298,11 +316,16 @@
 }
 
 .diary :focus-visible {
-  outline-color: #a5642f;
+  outline-color: #ffd37a;
 }
 
 /* One page fills a phone; read pages turn away to the left */
 @media (max-aspect-ratio: 1/1) {
+  .controls button {
+    padding: 0 14px;
+    font-size: 17px;
+  }
+
   .diary {
     --page-width: min(86vw, 44vh);
     --page-height: calc(var(--page-width) * 1.68);

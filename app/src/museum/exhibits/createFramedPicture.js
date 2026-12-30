@@ -7,8 +7,8 @@ const MAX_HEIGHT = 2.1;
 const CENTRE_Y = 1.75;
 
 const STYLES = {
-  art: { frame: 0xcdb083, rail: 0.07, mount: 0.16 },
-  sketch: { frame: 0xe9e2d6, rail: 0.045, mount: 0.1 },
+  art: { frame: 0xc89a3e, rail: 0.07, mount: 0.16 },
+  sketch: { frame: 0x6a4529, rail: 0.045, mount: 0.1 },
 };
 
 /** A designed portrait or a pencil sketch, framed and lit from above. */
@@ -26,14 +26,14 @@ export async function createFramedPicture({ picture }, kind) {
 
   const glow = new Mesh(
     new PlaneGeometry(width + 2, height + 2),
-    new MeshBasicMaterial({ map: createSpotTexture('255,246,226'), transparent: true, opacity: 0.8, depthWrite: false }),
+    new MeshBasicMaterial({ map: createSpotTexture('255,206,130'), transparent: true, opacity: 0.55, depthWrite: false }),
   );
   glow.position.set(0, 0.25, 0.006);
   hang.add(glow);
 
   const outerWidth = width + 2 * (mount + rail);
   const outerHeight = height + 2 * (mount + rail);
-  const board = new Mesh(new BoxGeometry(outerWidth, outerHeight, 0.04), new MeshStandardMaterial({ color: 0xfffdf7, roughness: 1 }));
+  const board = new Mesh(new BoxGeometry(outerWidth, outerHeight, 0.04), new MeshStandardMaterial({ color: 0xf6e9cb, roughness: 1 }));
   board.position.z = 0.03;
   hang.add(board);
 

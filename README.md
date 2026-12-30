@@ -24,7 +24,9 @@ The pictures in `app/gallery/pictures/` are public, like the rest of this reposi
 Each is `NN-art`, `NN-sketch`, `NN-photo` or `NN-relief`; the last two make a statue or
 hologram. To add one, make it with `app/scripts/prepare_photos.py` (see the notes at its
 top), copy the files the site needs into that folder, and run `npm run build`. The portrait
-designs are in `app/scripts/design_portraits.py`. `app/gallery/private/` holds the working
+designs are in `app/scripts/design_portraits.py`. The wizard robes
+of the statues and holograms are drawn by `app/scripts/robe_figures.py`; faces and hair stay
+as they are in the photo. `app/gallery/private/` holds the working
 copies and is ignored by git.
 
 ## Structure
@@ -45,7 +47,9 @@ app/
       LotusStage/       canvas, view buttons, bridge to the 3D scene
       WelcomeDialog/    greeting and introduction
       Museum/           captions, room buttons, bridge to the 3D museum
-      Diary/            the 3D book, made with CSS
+      Diary/            the folded map that turns like a book, made with CSS
+      MapDrawing/       corridors and walking footprints on the parchment
+      MagicTrail/       sparks that fall from the wand
       Button/, FontPreloader/
     lib/                math, reduced motion, password check
     styles/             global styles; the rest are CSS modules

@@ -1,6 +1,7 @@
 import {
   BoxGeometry,
   BufferGeometry,
+  CanvasTexture,
   CylinderGeometry,
   DoubleSide,
   Float32BufferAttribute,
@@ -8,9 +9,12 @@ import {
   InstancedMesh,
   LatheGeometry,
   Mesh,
+  MeshBasicMaterial,
   MeshStandardMaterial,
   Object3D,
   SphereGeometry,
+  sRGBEncoding,
+  TorusGeometry,
   Vector2,
 } from 'three';
 import { TAU } from '../../lib/math.js';
@@ -18,14 +22,18 @@ import { TAU } from '../../lib/math.js';
 const COLORS = {
   skin: 0xc58f69,
   hair: 0x211813,
-  jacket: 0xa98662,
-  lapel: 0x96744f,
+  jacket: 0x59565f,
+  lapel: 0x4c4952,
   shirt: 0xfbf8f2,
   trousers: 0x4a4541,
   shoes: 0x5b3b28,
   white: 0xffffff,
   iris: 0x2b1a10,
   lips: 0xa8675a,
+  robe: 0x2b2731,
+  lining: 0x8a161c,
+  wood: 0x7a4a28,
+  gold: 0xe0b354,
 };
 
 // Outline of the jacket: [radius, height]
@@ -73,13 +81,29 @@ function createChestPatch(bottom, top, from, to, lift) {
   return geometry;
 }
 
+function createStripes(first, second) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 256;
+  canvas.height = 32;
+  const ctx = canvas.getContext('2d');
+  for (let i = 0; i < 8; i++) {
+    ctx.fillStyle = i % 2 ? first : second;
+    ctx.fillRect(i * 32, 0, 32, 32);
+  }
+  ctx.fillStyle = 'rgba(0,0,0,.12)';
+  for (let x = 0; x < 256; x += 4) ctx.fillRect(x, 0, 1, 32);
+  const texture = new CanvasTexture(canvas);
+  texture.encoding = sRGBEncoding;
+  return texture;
+}
+
 const STRIDE = 2.7; // radians of the walk cycle per metre
 const turnTowards = (from, to, amount) => {
   const difference = ((((to - from + Math.PI) % TAU) + TAU) % TAU) - Math.PI;
   return from + difference * amount;
 };
 
-/** The man who shows visitors around: medium wavy hair, full beard, camel jacket. */
+/** The wizard who shows visitors around: medium wavy hair, full beard, black robe, striped scarf, wand. */
 export class Guide {
   group = new Group();
   heading = 0;
@@ -100,6 +124,7 @@ export class Guide {
     this.body = new Group();
     this.group.add(this.body);
     this.#buildTorso();
+    this.#buildRobe();
     this.legs = [-1, 1].map((side) => this.#buildLeg(side));
     this.arms = [-1, 1].map((side) => this.#buildArm(side));
     this.head = this.#buildHead();
@@ -145,6 +170,11 @@ export class Guide {
       elbow.rotation.x = -(0.16 + 0.35 * pace) * (1 - raised) - (0.75 + talk) * raised;
     });
 
+    // The robe swings back and gives the legs room
+    this.robe.scale.z = 0.78 + 0.5 * pace;
+    this.robe.rotation.x = 0.07 * pace + Math.sin(now * 1.3) * 0.006;
+    this.spark.scale.setScalar(this.#gesture * (1 + 0.25 * Math.sin(now * 9)) + 0.001);
+
     this.body.position.y = Math.abs(Math.cos(this.#cycle)) * 0.03 * pace + Math.sin(now * 1.6) * 0.003;
     this.head.rotation.set(Math.sin(now * 0.9) * 0.02, Math.sin(now * 0.45) * 0.12 * (1 - pace), 0);
   }
@@ -172,6 +202,30 @@ export class Guide {
     }
     for (const y of [1.06, 0.98]) this.#add(this.body, new SphereGeometry(0.01, 10, 8), 'shoes', [0.012, y, torsoRadius(y) * TORSO_DEPTH + 0.002]);
     this.#add(this.body, new CylinderGeometry(0.052, 0.06, 0.14, 20), 'skin', [0, 1.55, 0]);
+  }
+
+  /** Open at the front, lined in red, with a striped scarf. */
+  #buildRobe() {
+    this.robe = new Group();
+    const open = 0.42;
+    const around = [open, TAU - 2 * open];
+    const profile = [[0.33, 0.1], [0.27, 0.5], [0.232, 0.9], [0.225, 1.2], [0.232, 1.36], [0.215, 1.45], [0.14, 1.515], [0.075, 1.545]];
+    this.#add(this.robe, new LatheGeometry(profile.map(([r, y]) => new Vector2(r, y)), 48, ...around), 'robe');
+    this.#add(this.robe, new LatheGeometry(profile.map(([r, y]) => new Vector2(r - 0.008, y - 0.004)), 48, ...around), 'lining');
+    this.body.add(this.robe);
+
+    const stripes = new MeshStandardMaterial({ map: createStripes('#8a161c', '#dcae42'), roughness: 0.95 });
+    const wrap = new Mesh(new TorusGeometry(0.088, 0.036, 14, 40).rotateX(Math.PI / 2), stripes);
+    wrap.position.set(0, 1.535, 0.008);
+    wrap.rotation.x = 0.18;
+    this.body.add(wrap);
+    for (const [x, length, lean] of [[-0.062, 0.4, 0.05], [0.066, 0.52, -0.04]]) {
+      const end = new Mesh(new BoxGeometry(length, 0.085, 0.02), stripes);
+      end.position.set(x, 1.5 - length / 2, 0.158);
+      end.rotation.set(0.02, 0, Math.PI / 2 + lean);
+      this.body.add(end);
+    }
+    this.#add(this.body, new SphereGeometry(1, 14, 10), 'gold', [0.14, 1.3, 0.12], [0.022, 0.028, 0.008], [0, 0.7, 0]);
   }
 
   #buildLeg(side) {
@@ -205,6 +259,19 @@ export class Guide {
     this.#add(elbow, new CylinderGeometry(0.036, 0.036, 0.03, 18), 'shirt', [0, -0.25, 0]);
     this.#add(elbow, new SphereGeometry(1, 16, 12), 'skin', [0, -0.305, 0.005], [0.03, 0.052, 0.04]);
     this.#add(elbow, new SphereGeometry(1, 10, 8), 'skin', [-side * 0.02, -0.29, 0.034], [0.012, 0.03, 0.012]);
+
+    // Wide sleeves
+    this.#add(shoulder, new SphereGeometry(0.078, 18, 14), 'robe', [0, 0.005, 0]);
+    this.#add(shoulder, new CylinderGeometry(0.076, 0.082, 0.3, 20, 1, true), 'robe', [0, -0.15, 0]);
+    this.#add(elbow, new SphereGeometry(0.08, 16, 12), 'robe', [0, -0.01, 0]);
+    this.#add(elbow, new CylinderGeometry(0.076, 0.125, 0.24, 22, 1, true), 'robe', [0, -0.11, -0.012]);
+    this.#add(elbow, new CylinderGeometry(0.07, 0.119, 0.236, 22, 1, true), 'lining', [0, -0.11, -0.012]);
+    if (side < 0) {
+      const wand = this.#add(elbow, new CylinderGeometry(0.0045, 0.009, 0.36, 10), 'wood', [0, -0.44, 0.1], null, [2.45, 0, 0]);
+      this.spark = new Mesh(new SphereGeometry(0.02, 14, 10), new MeshBasicMaterial({ color: 0xfff0c0 }));
+      this.spark.position.y = 0.19;
+      wand.add(this.spark);
+    }
 
     shoulder.add(elbow);
     this.body.add(shoulder);

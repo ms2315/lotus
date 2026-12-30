@@ -1,16 +1,16 @@
 // Everything written in the museum. `picture` is the number of a file in gallery/.
 
 export const MUSEUM = {
-  title: 'Her Museum',
+  title: 'Her Hogwarts Museum',
   canvasLabel:
-    'A bright white museum with four rooms. Arrow keys or W A S D walk, dragging looks around, and tapping the floor or a piece walks there.',
+    'The inside of a stone castle with four rooms, floating candles, owls and a ceiling full of stars. Arrow keys or W A S D walk, dragging looks around, and tapping the floor or a piece walks there.',
   hint: 'Tap the floor or a piece to walk there. Drag to look around. Arrow keys work too.',
 };
 
 /** What the guide says at the entrance. */
 export const WELCOME = [
-  'Welcome. I have been waiting to show you this place.',
-  'Every wall here belongs to one person.',
+  'Welcome to the castle. The candles float, the owls are friendly.',
+  'Four houses hang on these walls, and every one of them wanted her.',
   'There are portraits, sketches, statues and holograms. Walk with me, or go wherever you like.',
 ];
 
@@ -37,13 +37,13 @@ export const EXHIBITS = [
   { id: 'sketch-4', room: 'sketches', picture: 7, title: 'Half a Smile', text: 'The other half is saved for people she trusts.' },
   { id: 'sketch-5', room: 'sketches', picture: 6, title: 'Standing Tall', text: 'A few lines are enough when the subject is sure of herself.' },
 
-  { id: 'statue-1', room: 'statues', picture: 2, title: 'Grace', text: 'Marble is patient. It had to be, to get this right.' },
-  { id: 'statue-2', room: 'statues', picture: 8, title: 'Motion', text: 'Stone that has not noticed it is supposed to stand still.' },
-  { id: 'statue-3', room: 'statues', picture: 6, title: 'Poise', text: 'Calm, and quietly in charge.' },
-  { id: 'statue-4', room: 'statues', picture: 5, title: 'The Bust', text: 'Every museum has one face it is known for.' },
+  { id: 'statue-1', room: 'statues', picture: 2, title: 'The Brave One', text: 'Red and gold. The hat did not even need to think.' },
+  { id: 'statue-2', room: 'statues', picture: 8, title: 'The Spell', text: 'Blue and bronze, wand in hand. Everyone nearby is already enchanted.' },
+  { id: 'statue-3', room: 'statues', picture: 6, title: 'The Ambitious One', text: 'Green and silver. Calm, and quietly in charge.' },
+  { id: 'statue-4', room: 'statues', picture: 5, title: 'The Loyal One', text: 'Yellow and black, and a smile the whole castle knows.' },
 
-  { id: 'hologram-1', room: 'holograms', picture: 8, tint: '#2f8fb8', title: 'Sky', text: 'Made of light, like most good memories.' },
-  { id: 'hologram-2', room: 'holograms', picture: 5, tint: '#c0607f', title: 'Rose', text: 'Soft light for a soft heart.' },
-  { id: 'hologram-3', room: 'holograms', picture: 2, tint: '#b98420', title: 'Sunlight', text: 'Warm from every side.' },
-  { id: 'hologram-4', room: 'holograms', picture: 6, tint: '#7a62bd', title: 'Lilac', text: 'The last light in the museum, and the one that stays on.' },
+  { id: 'hologram-1', room: 'holograms', picture: 8, tint: '#3f8fd0', title: 'Patronus', text: 'You need one truly happy memory to make this. It was easy.' },
+  { id: 'hologram-2', room: 'holograms', picture: 5, tint: '#d9a13a', title: 'Lumos', text: 'The word that turns on the light. Her name works too.' },
+  { id: 'hologram-3', room: 'holograms', picture: 2, tint: '#c8484a', title: 'Ember', text: 'Warm from every side, like a common room in winter.' },
+  { id: 'hologram-4', room: 'holograms', picture: 6, tint: '#3da577', title: 'Always', text: 'The last light in the castle, and the one that stays on.' },
 ];

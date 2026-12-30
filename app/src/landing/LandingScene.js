@@ -4,6 +4,7 @@ import {
   HemisphereLight,
   PCFSoftShadowMap,
   PerspectiveCamera,
+  PointLight,
   Raycaster,
   Scene,
   sRGBEncoding,
@@ -18,6 +19,7 @@ import { toLinearColors } from '../museum/toLinearColors.js';
 import { disposeTree } from '../scene/disposeTree.js';
 import { QualityGovernor } from '../scene/quality.js';
 import { createDestinations } from './createDestinations.js';
+import { createNightLife } from './createNightLife.js';
 import { createPaths, STONE_TOP } from './createPaths.js';
 import { createSurroundings } from './createSurroundings.js';
 import { createWay, DESTINATIONS, SHOTS } from './map.js';
@@ -108,29 +110,38 @@ export class LandingScene {
 
   #createWorld(settled) {
     this.scene = new Scene();
-    this.scene.fog = new Fog(0xf3ebe0, 16, 60);
+    this.scene.fog = new Fog(0x2c2a44, 20, 75);
 
-    const sun = new DirectionalLight(0xffeed6, 0.55);
-    sun.position.set(5, 9, 6);
+    const sun = new DirectionalLight(0xc6d2ff, 0.75);
+    sun.position.set(-5, 9, 5);
     sun.castShadow = true;
     sun.shadow.mapSize.set(1024, 1024);
     sun.shadow.bias = -0.0006;
     sun.shadow.normalBias = 0.03;
     Object.assign(sun.shadow.camera, { left: -11, right: 11, top: 11, bottom: -11, near: 0.5, far: 34 });
-    this.scene.add(new HemisphereLight(0xffffff, 0xcfdcdc, 0.82), sun);
+    this.scene.add(new HemisphereLight(0xaab4e6, 0x5a4a44, 0.75), sun, this.#createLantern());
 
     const petalMaterial = createPetalMaterial({ blush: true });
     this.paths = createPaths({ settled });
     this.destinations = createDestinations(petalMaterial);
     this.guide = new Guide();
     this.guide.position.y = STONE_TOP;
+    this.magic = createNightLife({ time: this.#time, viewHeight: this.#viewHeight });
     this.scene.add(
+      this.magic.group,
       createSurroundings({ time: this.#time, viewHeight: this.#viewHeight, petalMaterial }),
       this.paths.group,
       ...this.destinations.map(({ group }) => group),
       this.guide.group,
     );
     toLinearColors(this.scene);
+  }
+
+  /** Warm light round the guide, as if from the candles. */
+  #createLantern() {
+    const lantern = new PointLight(0xffb866, 1.15, 13, 1.4);
+    lantern.position.set(0.6, 3, 2.6);
+    return lantern;
   }
 
   #listen() {
@@ -196,6 +207,7 @@ export class LandingScene {
   #update(dt, now) {
     this.#time.value = this.reducedMotion ? 0 : now;
     this.paths.update(dt, now, this.#pointed);
+    this.magic.update(this.#time.value);
     for (const destination of this.destinations) destination.update?.(this.#time.value);
 
     if (this.#walk) this.#followWay(dt);

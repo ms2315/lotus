@@ -6,8 +6,8 @@
 //   portraits |      | sketches
 //                entrance
 
-export const HEIGHT = 4.6;
-export const DOOR_HEIGHT = 3.2;
+export const HEIGHT = 7.2;
+export const DOOR_HEIGHT = 3.5;
 export const HALL = 4; // half width of the hall
 export const HALF_WIDTH = 15;
 export const HALF_LENGTH = 12;

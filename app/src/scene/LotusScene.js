@@ -7,6 +7,7 @@ import { disposeTree } from './disposeTree.js';
 import { GlowPass } from './effects/GlowPass.js';
 import { createLights } from './environment.js';
 import { createFireflies } from './objects/createFireflies.js';
+import { createPondMagic } from './objects/createPondMagic.js';
 import { createSky } from './objects/createSky.js';
 import { Droplets } from './objects/Droplets.js';
 import { LilyPads } from './objects/LilyPads.js';
@@ -71,6 +72,7 @@ export class LotusScene {
       onWake: (x, z, strength) => this.water.addRipple(x, z, strength),
     });
     this.fireflies = createFireflies({ time, viewHeight, lit: this.water.uniforms.lit });
+    this.magic = createPondMagic({ time, viewHeight });
     this.glowPass = new GlowPass(this.renderer);
 
     // Everything but the flower is left out of the reflection
@@ -80,6 +82,7 @@ export class LotusScene {
       this.droplets.points,
       ...this.lilyPads.meshes,
       this.fireflies,
+      this.magic.group,
     ];
     this.scene.add(...lights, this.lotus.group, ...this.unreflected);
   }
@@ -195,6 +198,7 @@ export class LotusScene {
     this.droplets.update(dt);
     this.lotus.update({ dt, now, openness: this.#openness, hovered: this.controls.hovered });
     this.lilyPads.update(dt, now);
+    this.magic.update(this.reducedMotion ? 0 : now);
 
     if (this.#bloom && sinceBloom < 300) this.rig.faceFront();
     this.rig.update({

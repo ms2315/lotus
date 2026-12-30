@@ -1,5 +1,6 @@
 import { lazy, Suspense, useState } from 'react';
 import { Landing } from './components/Landing/Landing.jsx';
+import { MagicTrail } from './components/MagicTrail/MagicTrail.jsx';
 import { Riddle } from './components/Riddle/Riddle.jsx';
 import { RIDDLES } from './content/riddles.js';
 import { PLACE, usePlace } from './hooks/usePlace.js';
@@ -19,6 +20,7 @@ export function App() {
   const riddle = solved.includes(place) ? null : RIDDLES[place];
 
   return (
+    <>
     <Suspense fallback={null}>
       {/* The pond stays, so that an opened lotus is still open on the next visit */}
       {visited.has(PLACE.POND) && <Pond away={place !== PLACE.POND} onLeave={goBack} />}
@@ -29,5 +31,7 @@ export function App() {
         <Landing returning={visited.size > 0} onSetOut={(next) => loaders[next]()} onArrive={goTo} />
       )}
     </Suspense>
+    <MagicTrail />
+    </>
   );
 }

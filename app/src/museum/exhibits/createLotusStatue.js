@@ -9,6 +9,7 @@ import {
   sRGBEncoding,
   SphereGeometry,
 } from 'three';
+import { LETTERING } from '../../lib/fonts.js';
 import { EXHIBITS } from '../../content/museum.js';
 import { createFlowerHeart } from '../../scene/objects/createFlowerHeart.js';
 import { createLeafGeometry } from '../../scene/objects/createLeafGeometry.js';
@@ -69,7 +70,7 @@ function createPlateTexture(text) {
   ctx.strokeRect(26, 26, 972, 236);
 
   // Engraved: a light lower edge under dark letters
-  ctx.font = '400 104px Marcellus, Georgia, serif';
+  ctx.font = `700 88px ${LETTERING}`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillStyle = 'rgba(255,244,205,.9)';

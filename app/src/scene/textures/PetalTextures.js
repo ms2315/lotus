@@ -27,7 +27,7 @@ function createCanvas(width, height) {
 export class PetalTextures {
   #ink = createCanvas(WIDTH, HEIGHT);
   #haze = createCanvas(WIDTH / 8, HEIGHT / 8);
-  #font = `600 ${FONT_SIZE}px ${getComputedStyle(document.body).fontFamily}`;
+  #font = `600 ${FONT_SIZE}px ${getComputedStyle(document.documentElement).getPropertyValue('--noto').trim()}`;
   #phraseWidths = []; // per pixel of font size
   #paintTimer = 0;
   #fontTimer = 0;

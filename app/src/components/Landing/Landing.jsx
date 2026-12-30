@@ -87,6 +87,7 @@ export function Landing({ returning, onSetOut, onArrive }) {
               <li key={place}>
                 <button
                   type="button"
+                  className={styles.choice}
                   onClick={() => choose(place)}
                   onPointerEnter={() => scene?.pointTo(place)}
                   onFocus={() => scene?.pointTo(place)}

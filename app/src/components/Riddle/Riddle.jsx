@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { CHANCES, RIDDLE_TEXT } from '../../content/riddles.js';
 import { prefersReducedMotion } from '../../lib/motion.js';
 import { isAnswer } from '../../lib/riddle.js';
+import { LotusMark } from '../LotusMark/LotusMark.jsx';
 import { Button } from '../Button/Button.jsx';
 import styles from './Riddle.module.css';
 
@@ -41,6 +42,9 @@ export function Riddle({ riddle, onSolve, onLeave }) {
         </Button>
       </div>
       <form className={styles.card} onSubmit={handleSubmit}>
+        <span className={styles.seal} aria-hidden="true">
+          <LotusMark />
+        </span>
         <p className={styles.title}>{riddle.title}</p>
         <h2 className={styles.question}>{riddle.question}</h2>
         <div className={styles.row}>
@@ -58,7 +62,7 @@ export function Riddle({ riddle, onSolve, onLeave }) {
             {RIDDLE_TEXT.submit}
           </Button>
         </div>
-        <p className={`${styles.note} ${left <= 0 ? styles.hint : ''}`} aria-live="polite">
+        <p className={left <= 0 ? `${styles.note} ${styles.hint}` : styles.note} aria-live="polite">
           {note}
         </p>
       </form>

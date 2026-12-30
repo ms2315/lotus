@@ -18,15 +18,12 @@
 }
 
 .card {
-  width: min(480px, 100%);
+  composes: sheet from '../../styles/parchment.module.css';
+  width: min(500px, 100%);
   margin: auto;
   padding: 38px 26px 30px;
-  border: 1px solid rgba(190, 235, 245, 0.4);
-  border-radius: 28px;
-  background: rgba(6, 32, 43, 0.88);
-  box-shadow: 0 0 70px rgba(140, 225, 255, 0.3);
   text-align: center;
-  transform: translateY(24px) scale(0.96);
+  transform: translateY(24px) scale(0.8, 0.6) rotate(-3deg);
   transition: transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
@@ -44,13 +41,14 @@
 
 .title {
   margin-bottom: 24px;
-  font-size: clamp(28px, 5vw, 38px);
+  color: #7a1319;
+  font-size: clamp(30px, 5vw, 42px);
   overflow-wrap: anywhere;
 }
 
 .lead {
   margin: 0;
-  color: var(--soft);
+  color: #64401f;
 }
 
 .qualities {
@@ -62,7 +60,7 @@
 }
 
 .qualities li::marker {
-  color: var(--gold);
+  color: #8a161c;
 }
 
 .invitation {

@@ -1,15 +1,18 @@
 :root {
   color-scheme: dark;
-  --ink: #f6fbf7;
-  --soft: #b9d3d6;
-  --gold: #f6cf73;
-  --display: Marcellus, Georgia, serif;
-  --text: "Noto Sans", "Noto Sans Armenian", "Noto Sans Bengali", "Noto Sans Canadian Aboriginal",
+  --ink: #fbf0d4;
+  --soft: #d9c9a4;
+  --gold: #f2c765;
+  --title: "Cinzel Decorative", "IM Fell English SC", Georgia, serif;
+  --display: "Cinzel", "IM Fell English SC", Georgia, serif;
+  --noto: "Noto Sans", "Noto Sans Armenian", "Noto Sans Bengali", "Noto Sans Canadian Aboriginal",
     "Noto Sans Cherokee", "Noto Sans Devanagari", "Noto Sans Ethiopic", "Noto Sans Georgian",
     "Noto Sans Gujarati", "Noto Sans Gurmukhi", "Noto Sans Kannada", "Noto Sans Khmer",
     "Noto Sans Lao", "Noto Sans Malayalam", "Noto Sans Myanmar", "Noto Sans Oriya",
     "Noto Sans Sinhala", "Noto Sans Tamil", "Noto Sans Telugu", "Noto Sans Thaana",
     "Noto Serif Tibetan", system-ui, sans-serif;
+  --text: "Cinzel", "IM Fell English", Georgia, serif;
+  --wand: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Cpath d='M5 5 27 27' stroke='%23fff3cf' stroke-width='5' stroke-linecap='round'/%3E%3Cpath d='M5 5 27 27' stroke='%236b3d20' stroke-width='3' stroke-linecap='round'/%3E%3Cpath d='M20 20 27 27' stroke='%233b1f10' stroke-width='5' stroke-linecap='round'/%3E%3Cpath d='M4 0 5 3 8 4 5 5 4 8 3 5 0 4 3 3Z' fill='%23ffd35c'/%3E%3C/svg%3E") 4 4;
 }
 
 * {
@@ -23,9 +26,14 @@ body {
   margin: 0;
   overflow: hidden;
   overscroll-behavior: none;
-  background: #f6f1e8;
+  background: #14121f;
   color: var(--ink);
-  font: 16px/1.55 var(--text);
+  font: 18px/1.5 var(--text);
+  cursor: var(--wand), auto;
+}
+
+button {
+  cursor: var(--wand), pointer;
 }
 
 h2 {

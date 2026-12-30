@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { loadLettering } from '../../lib/fonts.js';
 import { prefersReducedMotion } from '../../lib/motion.js';
 import { MuseumScene } from '../../museum/MuseumScene.js';
 
@@ -14,9 +15,7 @@ export function useMuseumScene() {
     let created = null;
     // Signs are painted on canvases, so their font has to be there first
     let cancelled = false;
-    document.fonts
-      .load('400 64px Marcellus')
-      .catch(() => {})
+    loadLettering()
       .then(() => {
         if (cancelled) return;
         created = new MuseumScene({

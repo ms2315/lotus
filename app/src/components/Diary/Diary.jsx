@@ -5,6 +5,7 @@ import { ChapterIndex } from './ChapterIndex.jsx';
 import { Cover } from './Cover.jsx';
 import styles from './Diary.module.css';
 import { Leaf } from './Leaf.jsx';
+import { MapDrawing } from '../MapDrawing/MapDrawing.jsx';
 import { Page } from './Page.jsx';
 import { Photo } from './Photo.jsx';
 
@@ -12,6 +13,13 @@ const LAST = PAGES.length + 1; // 0 closed, 1 index, then the pages
 const SWIPE = 45;
 
 /** A 3D book. `turned` counts the leaves lying on the left, the cover included. */
+const withMap = (seed, content) => (
+  <>
+    <MapDrawing seed={seed} />
+    {content}
+  </>
+);
+
 export default function Diary({ onLeave }) {
   const [turned, setTurned] = useState(0);
   const section = useRef(null);
@@ -41,17 +49,27 @@ export default function Diary({ onLeave }) {
       id: 'cover',
       cover: true,
       front: <Cover onOpen={() => turnTo(1)} />,
-      back: <Photo {...DIARY.indexPhoto} />,
+      back: withMap(20, <Photo {...DIARY.indexPhoto} />),
     },
     {
       id: 'index',
-      front: <ChapterIndex onChoose={(index) => turnTo(index + 2)} />,
-      back: <Photo {...PAGES[0].photo} />,
+      front: (
+        <>
+          <MapDrawing seed={1} name={DIARY.walker} />
+          <ChapterIndex onChoose={(index) => turnTo(index + 2)} />
+        </>
+      ),
+      back: withMap(21, <Photo {...PAGES[0].photo} />),
     },
     ...PAGES.map((page, i) => ({
       id: page.id,
-      front: <Page page={page} number={i + 1} />,
-      back: PAGES[i + 1] && <Photo {...PAGES[i + 1].photo} />,
+      front: (
+        <>
+          <MapDrawing seed={i + 4} name={i % 2 ? null : DIARY.walker} />
+          <Page page={page} number={i + 1} />
+        </>
+      ),
+      back: PAGES[i + 1] && withMap(22 + i, <Photo {...PAGES[i + 1].photo} />),
     })),
   ];
 
@@ -83,14 +101,18 @@ export default function Diary({ onLeave }) {
       </div>
 
       <div className={styles.controls}>
-        <Button variant="light" disabled={turned === 0} onClick={() => turnTo(turned - 1)}>
-          {turned === 1 ? 'Close' : 'Back'}
-        </Button>
-        <Button variant="light" disabled={turned < 2} onClick={() => turnTo(1)}>
-          Index
-        </Button>
+        {turned > 0 && (
+          <>
+            <Button variant="light" onClick={() => turnTo(turned - 1)}>
+              {turned === 1 ? DIARY.close : 'Back'}
+            </Button>
+            <Button variant="light" disabled={turned < 2} onClick={() => turnTo(1)}>
+              Index
+            </Button>
+          </>
+        )}
         <Button variant="light" disabled={turned === LAST} onClick={() => turnTo(turned + 1)}>
-          {turned === 0 ? 'Open' : 'Turn page'}
+          {turned === 0 ? DIARY.open : 'Turn page'}
         </Button>
       </div>
     </section>

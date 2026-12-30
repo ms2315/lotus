@@ -36,7 +36,7 @@ const FLOWERS = [
 
 function createPads() {
   const map = createLeafTexture(1);
-  const material = new MeshLambertMaterial({ map, emissive: 0x4a6b4c, side: DoubleSide });
+  const material = new MeshLambertMaterial({ map, color: 0xa9c4b4, emissive: 0x10261c, side: DoubleSide });
   const places = FLOWERS.flatMap(([x, z, scale], i) => [
     { x: x + 0.75 * Math.cos(i * 2.4), z: z + 0.75 * Math.sin(i * 2.4), scale: 0.55 + 0.2 * (i % 3), turn: i },
     { x: x - 0.8 * Math.cos(i * 1.9), z: z - 0.8 * Math.sin(i * 1.9), scale: 0.4 + scale * 0.4, turn: i * 2.1 },
@@ -80,12 +80,12 @@ function createFallingPetals({ time, viewHeight }) {
   return petals;
 }
 
-/** Dawn sky, still water, floating flowers and falling petals. */
+/** Night sky, still water, floating flowers and falling petals. */
 export function createSurroundings({ time, viewHeight, petalMaterial }) {
   const group = new Group();
   const sky = new Mesh(
     new SphereGeometry(55, 48, 24),
-    new ShaderMaterial({ side: BackSide, depthWrite: false, vertexShader: skyVertex, fragmentShader: skyFragment }),
+    new ShaderMaterial({ uniforms: { time }, side: BackSide, depthWrite: false, vertexShader: skyVertex, fragmentShader: skyFragment }),
   );
   sky.renderOrder = -1;
   const water = new Mesh(
